@@ -939,7 +939,7 @@ function profilDirigeant() {
       <p>${esc(D.bio)}</p>
       <h3>Parcours</h3>
       <ol class="dir-parcours">${D.parcours.map(([p, o, f, x]) => `<li><span class="dir-date">${esc(p)}</span><div><b>${esc(f)}</b><span class="dir-org">${esc(o)}</span><span>${esc(x)}</span></div></li>`).join("")}</ol>
-      <p class="dir-plus"><b>Formation</b> ${esc(D.formation)}</p>
+      <p class="dir-plus"><b>Études</b> ${esc(D.formation)}</p>
       <p class="dir-plus"><b>Langues</b> ${esc(D.langues)}</p>
     </div>
   </article>`;
@@ -1050,7 +1050,7 @@ function pageContact(params) {
         <label><span>Organisation <small>(facultatif)</small></span><input id="c-org" maxlength="160" autocomplete="organization"></label>
         <label><span>Téléphone <small>(ou e-mail)</small></span><input id="c-tel" type="tel" maxlength="30" autocomplete="tel" placeholder="+243"></label>
         <label><span>E-mail <small>(ou téléphone)</small></span><input id="c-mail" type="email" maxlength="160" autocomplete="email"></label>
-        <label class="full">Objet<select id="c-besoin"><option value="" disabled${sel ? "" : " selected"}>Choisissez un objet</option>${besoins.map(b => `<option${b === sel ? " selected" : ""}>${esc(b)}</option>`).join("")}</select></label>
+        <label class="full">Objet<select id="c-besoin"><option value="" disabled${sel ? "" : " selected"}>Choisissez un objet</option>${besoins.map(b => `<option value="${esc(b)}"${b === sel ? " selected" : ""}>${esc(b)}</option>`).join("")}</select></label>
         <label class="full">Message<textarea id="c-msg" required maxlength="3000" placeholder="Présentez-vous en quelques lignes et dites-nous ce dont vous avez besoin.">${sujet && sujet !== sel ? esc(sujet) : ""}</textarea></label>
         <input class="hp" id="c-site" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="form-err full" id="c-err" role="alert"></p>

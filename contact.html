@@ -36,7 +36,7 @@
 <script src="/theme.js"></script>
 <link rel="preload" href="/polices/ubuntu-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/polices/ubuntu-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.min.css?v=e1f8e46b31">
+<link rel="stylesheet" href="/styles.min.css?v=3ce583731e">
 </head>
 <body>
 <a class="skip" href="#app">Aller au contenu</a>
@@ -93,7 +93,7 @@
         <label><span>Organisation <small>(facultatif)</small></span><input id="c-org" maxlength="160" autocomplete="organization"></label>
         <label><span>Téléphone <small>(ou e-mail)</small></span><input id="c-tel" type="tel" maxlength="30" autocomplete="tel" placeholder="+243"></label>
         <label><span>E-mail <small>(ou téléphone)</small></span><input id="c-mail" type="email" maxlength="160" autocomplete="email"></label>
-        <label class="full">Objet<select id="c-besoin"><option value="" disabled selected>Choisissez un objet</option><option>Ubora AVEC (groupes d&#39;épargne)</option><option>Ubora PME (entrepreneuriat)</option><option>Ubora Coop (coopératives)</option><option>Ubora Fin (accès au financement)</option><option>Ubora Market (accès au marché)</option><option>Ubora Vert (environnement)</option><option>Ubora Académie (formations)</option><option>Boîte à outils</option><option>Demande de devis</option><option>Projet pilote</option><option>Présentation d&#39;Ubora</option><option>Conseil et programmes</option><option>Formation</option><option>UBORA, l&#39;association</option><option>Partenariat</option><option>Recrutement</option><option>Autre</option></select></label>
+        <label class="full">Objet<select id="c-besoin"><option value="" disabled selected>Choisissez un objet</option><option value="Ubora AVEC (groupes d&#39;épargne)">Ubora AVEC (groupes d&#39;épargne)</option><option value="Ubora PME (entrepreneuriat)">Ubora PME (entrepreneuriat)</option><option value="Ubora Coop (coopératives)">Ubora Coop (coopératives)</option><option value="Ubora Fin (accès au financement)">Ubora Fin (accès au financement)</option><option value="Ubora Market (accès au marché)">Ubora Market (accès au marché)</option><option value="Ubora Vert (environnement)">Ubora Vert (environnement)</option><option value="Ubora Académie (formations)">Ubora Académie (formations)</option><option value="Boîte à outils">Boîte à outils</option><option value="Demande de devis">Demande de devis</option><option value="Projet pilote">Projet pilote</option><option value="Présentation d&#39;Ubora">Présentation d&#39;Ubora</option><option value="Conseil et programmes">Conseil et programmes</option><option value="Formation">Formation</option><option value="UBORA, l&#39;association">UBORA, l&#39;association</option><option value="Partenariat">Partenariat</option><option value="Recrutement">Recrutement</option><option value="Autre">Autre</option></select></label>
         <label class="full">Message<textarea id="c-msg" required maxlength="3000" placeholder="Présentez-vous en quelques lignes et dites-nous ce dont vous avez besoin."></textarea></label>
         <input class="hp" id="c-site" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="form-err full" id="c-err" role="alert"></p>
@@ -143,9 +143,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="application/json" id="ubora-donnees">{"actualites":[],"formations":[],"offres":[],"equipe":[],"realisations":[]}</script>
-<script src="/data.js?v=e1f8e46b31"></script>
-<script src="/db.js?v=e1f8e46b31"></script>
-<script src="/app.js?v=e1f8e46b31"></script>
-<script src="/chat.js?v=e1f8e46b31"></script>
+<script src="/data.js?v=3ce583731e"></script>
+<script src="/db.js?v=3ce583731e"></script>
+<script src="/app.js?v=3ce583731e"></script>
+<script src="/chat.js?v=3ce583731e"></script>
 </body>
 </html>

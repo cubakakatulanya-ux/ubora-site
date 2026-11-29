@@ -745,7 +745,7 @@
  "Chargé de clientèle agrobusiness": "Agribusiness relationship manager",
  "Banque commerciale, Goma et Bukavu": "Commercial bank, Goma and Bukavu",
  "Portefeuille de PME et de coopératives : analyse de viabilité, préparation au crédit.": "Portfolio of SMEs and cooperatives: viability analysis, credit preparation.",
- "Formation": "Education",
+ "Formation": "Training",
  "Licence en agronomie (sciences du sol). Formations complémentaires : coaching entrepreneurial, développement des systèmes de marché, accompagnement des jeunes agri-preneurs.": "Bachelor's degree in agronomy (soil science). Further training: entrepreneurial coaching, market systems development, support for young agripreneurs.",
  "Langues": "Languages",
  "Français, swahili, lingala, anglais": "French, Swahili, Lingala, English",
@@ -1354,5 +1354,6 @@
  "<b>Ubora Fin</b><span>Le capital, jusqu&#39;à ceux qu&#39;il n&#39;atteignait pas.</span>": "<b>Ubora Fin</b><span>Capital, all the way to those it never reached.</span>",
  "Le capital, jusqu&#39;à ceux qu&#39;il n&#39;atteignait pas.": "Capital, all the way to those it never reached.",
  "Pour tous les domaines": "For every area of work",
- "Des femmes réunies en groupe d'épargne": "Women meeting as a savings group"
+ "Des femmes réunies en groupe d'épargne": "Women meeting as a savings group",
+ "Études": "Education"
 }
