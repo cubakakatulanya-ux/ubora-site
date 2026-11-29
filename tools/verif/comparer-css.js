@@ -12,7 +12,7 @@ module.exports = async p => {
     const photos = {};
     for (const feuille of ["styles.css", "styles.min.css"]) {
       await p.aller(B + (nom === "accueil" ? "/" : "/" + nom) + "?equipe=1");
-      for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .foot-links")')); k++) await p.attendre(300);
+      for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .o-legal")')); k++) await p.attendre(300);
       await p.js(`(async () => {
         document.documentElement.style.scrollBehavior = 'auto';
         ${process.env.THEME ? `document.documentElement.dataset.theme = ${JSON.stringify(process.env.THEME)};` : ""}

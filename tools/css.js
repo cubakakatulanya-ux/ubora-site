@@ -38,7 +38,7 @@ function analyser(css) {
       if (ouvre === -1) { i = css.length; break; }
       const prelude = css.slice(i, ouvre).trim().replace(/\s+/g, " ");
       i = ouvre + 1;
-      if (/^@(media|supports|layer|container)/.test(prelude)) { noeuds.push({ type: "groupe", prelude, enfants: bloc(prelude) }); continue; }
+      if (/^@(media|supports|layer|container)/.test(prelude)) { noeuds.push({ type: "groupe", prelude, enfants: bloc(/^@layer/.test(prelude) ? ctx : prelude) }); /* une règle hors couche l'emporte toujours sur la même règle dans la couche */ continue; }
       let prof = 1, j = i;
       while (j < css.length && prof) { if (css[j] === "{") prof++; else if (css[j] === "}") prof--; j++; }
       const corps = css.slice(i, j - 1); i = j;

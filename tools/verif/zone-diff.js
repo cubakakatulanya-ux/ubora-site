@@ -6,7 +6,7 @@ module.exports = async p => {
   const vues = {};
   for (const f of ["styles.css", "styles.min.css"]) {
     await p.aller(`${B}/${process.env.PAGE || "contact"}?equipe=1`);
-    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .foot-links")')); k++) await p.attendre(300);
+    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .o-legal")')); k++) await p.attendre(300);
     await p.js(`(async () => { const l = document.querySelector('link[rel=stylesheet][href*="styles"]'); if (${JSON.stringify(f)} === "styles.min.css") await new Promise(r => { const n = l.cloneNode(); n.href = '/styles.min.css?v=cmp'; n.onload = r; l.after(n); l.remove(); });
       document.querySelectorAll('*').forEach(e => { e.style.animation = 'none'; e.style.transition = 'none'; }); scrollTo(0, ${(+process.env.ECRAN || 0) * 900}); return 0; })()`);
     await p.attendre(1500);

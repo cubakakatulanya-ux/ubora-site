@@ -9,7 +9,7 @@ module.exports = async p => {
   const pages = (process.env.PAGES || TOUTES).split(",");
   for (const nom of pages) {
     await p.aller(B + (nom === "accueil" ? "/" : "/" + nom) + "?equipe=1");
-    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .foot-links")')); k++) await p.attendre(300);
+    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .o-legal")')); k++) await p.attendre(300);
     const r = await p.js(`(() => {
       const compte = sel => { const n = {}; document.querySelectorAll(sel).forEach(a => { const h = a.getAttribute("href"); if (!h || h.startsWith("#") || h.startsWith("tel:") || h.startsWith("mailto:")) return; n[h] = (n[h] || 0) + 1; }); return Object.entries(n).filter(([, k]) => k > 1).map(([h, k]) => h + " ×" + k); };
       const ici = location.pathname.replace(/\\/$/, "") || "/";

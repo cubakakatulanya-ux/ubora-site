@@ -10,7 +10,7 @@ module.exports = async p => {
   for (const nom of (process.env.PAGES || "accueil").split(",")) {
     await p.taille(L, H, mobile);
     await p.aller(B + (nom === "accueil" ? "/" : "/" + nom) + "?equipe=1");
-    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .foot-links")')); k++) await p.attendre(400);
+    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .o-legal")')); k++) await p.attendre(400);
     if (process.env.THEME) await p.js(`document.documentElement.dataset.theme = ${JSON.stringify(process.env.THEME)}; 0`);
     await p.js(`document.documentElement.style.scrollBehavior='auto'; document.querySelectorAll('.jeu,.reveal,.img-mouv').forEach(e=>{e.classList.remove('jeu');e.classList.add('in','vu');}); document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager'); 0`);
     await p.attendre(1500);
