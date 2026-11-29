@@ -36,7 +36,7 @@ module.exports = async p => {
   const res = {};
   for (const nom of (process.env.PAGES || "accueil,poles,avec,outils,outils/akiba,conseil,academie,a-propos,ong,contact,confidentialite").split(",")) {
     await p.aller(B + (nom === "accueil" ? "/" : "/" + nom) + "?equipe=1");
-    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .foot-links")')); k++) await p.attendre(300);
+    for (let k = 0; k < 40 && !(await p.js('!!document.querySelector("#footer .o-legal")')); k++) await p.attendre(300);
     if (process.env.THEME) await p.js(`document.documentElement.dataset.theme = ${JSON.stringify(process.env.THEME)}; 0`);
     await p.js(`document.querySelectorAll('.jeu,.reveal,.img-mouv').forEach(e=>{e.classList.remove('jeu');e.classList.add('in','vu');}); document.querySelectorAll('*').forEach(e=>{e.style.transition='none';e.style.animation='none';}); 0`);
     await p.attendre(1200);

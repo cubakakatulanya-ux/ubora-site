@@ -139,17 +139,15 @@ const photo = (nom, sizes, alt = "", extra = "") =>
   `<img src="/img/${nom}-1600.webp" srcset="/img/${nom}-800.webp 800w, /img/${nom}-1200.webp 1200w, /img/${nom}-1600.webp 1600w, /img/${nom}-2400.webp 2400w" sizes="${sizes}" alt="${esc(alt)}" width="1600" height="1067" decoding="async"${extra}>`;
 
 /* ---------- Composants ---------- */
-function pageHead({ eyebrow, title, lead, crumbs = [], extra = "", photo: visuel, ecran }) {
-  /* même en-tête partout (18 novembre 2026) : une grande carte arrondie, vert foncé avec la photo ou l'écran, claire sans visuel */
+function pageHead({ title, lead, crumbs = [], extra = "", ecran }) {
+  /* même en-tête partout (29 novembre 2026, charte de uborardc.org) : une bande bleu nuit, sans photo */
   const texte = `<nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a>${crumbs.map(([t, h]) => h ? `<span><a href="${h}">${t}</a></span>` : `<span>${t}</span>`).join("")}</nav>
-      <span class="eyebrow">${eyebrow}</span>
       <h1>${title}</h1>
       ${lead ? `<p class="lead">${lead}</p>` : ""}
       ${extra}`;
-  const carte = (classe, visuelHTML) => `<section class="pg-tete"><div class="wrap"><div class="pg-hero ${classe}"><div class="pg-hero-txt">${texte}</div>${visuelHTML}</div></div></section>`;
-  if (ecran) return carte("pg-hero-ecran", `<div class="pg-ecran"><div class="screen">${ecran}</div><span class="mock-note" aria-hidden="true">Écran illustratif</span></div>`);
-  if (!visuel) return carte("pg-hero-clair", "");
-  return carte("", `<div class="pg-hero-photo">${photo(visuel[0], "(max-width: 900px) 100vw, 55vw", visuel[1], ' fetchpriority="high"')}</div>`);
+  return ecran
+    ? `<section class="o-tete o-tete-ecran"><div class="wrap o-tete-in"><div class="o-tete-txt">${texte}</div><div class="o-tete-vue"><div class="screen">${ecran}</div><span class="mock-note" aria-hidden="true">Écran illustratif</span></div></div></section>`
+    : `<section class="o-tete"><div class="wrap"><div class="o-tete-txt">${texte}</div></div></section>`;
 }
 function bandePhotos() {
   const une = PHOTOS.map(([nom, t]) => `<figure>${photo(nom, "360px", "", ' loading="lazy"')}<figcaption>${esc(t)}</figcaption></figure>`).join("");
@@ -184,12 +182,9 @@ function vitrine() {
   const liste = VITRINE.map(outil).filter(o => o && o.statut === "en-ligne" && o.url);
   const bientot = CHANTIER.map(outil).filter(o => o && o.statut !== "en-ligne");
   return `<section id="solutions" class="vitrine compacte">
-    <div class="vitrine-banniere"><div class="wrap vitrine-tete">
-      <div><span class="eyebrow">Nos solutions numériques</span>
-      <h2>${liste.length} applications en ligne</h2></div>
-      <p>Sur téléphone ou ordinateur, même avec une connexion faible. Chacune s'accompagne d'une formation.</p>
-    </div></div>
     <div class="wrap">
+      <div class="r-tete"><div><span class="eyebrow">Nos solutions numériques</span><h2>${liste.length} applications en ligne</h2></div>
+        <p>Sur téléphone ou ordinateur, même avec une connexion faible. Chacune s'accompagne d'une formation.</p></div>
       <div class="vitrine-grille">${liste.map(o => `<a class="solution" href="${o.url}" target="_blank" rel="noopener" style="--c:${o.couleur}">
         ${banniere(o, "120px")}
         <span class="solution-txt"><b>${esc(o.nom)}</b><span>${esc(o.court || "")}</span><span class="solution-lien">${esc(o.sousDomaine || new URL(o.url).hostname)} ${ICON.ext}</span></span>
@@ -220,9 +215,8 @@ function plusBtn(label) {
   return `<button class="plus-btn" type="button" data-plus="${esc(label)}" aria-expanded="false"><span class="plus-t">${esc(label)}</span>${ICON.chev}</button>`;
 }
 function parcoursList(list) {
-  const long = list.length > 4;
-  return `<ol class="parcours${long ? " replie" : ""}">${list.map(([t, x, r], k) => `<li class="reveal"><span class="pn">${String(k + 1).padStart(2, "0")}</span>
-    <div><h3>${esc(t)}</h3><p>${esc(x)}</p></div></li>`).join("")}</ol>${long ? plusBtn(`Voir toute la démarche (${list.length} étapes)`) : ""}`;
+  return `<ol class="parcours">${list.map(([t, x, r], k) => `<li class="reveal"><span class="pn">${String(k + 1).padStart(2, "0")}</span>
+    <div><h3>${esc(t)}</h3><p>${esc(x)}</p></div></li>`).join("")}</ol>`;
 }
 function boiteOutils(b, sujet) {
   if (!b) return "";
@@ -287,11 +281,10 @@ function filtres(label, options) {
 const cle = t => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
 function faq(items) { return `<div class="faq">${items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`; }
 function finalCta() {
-  return `<div class="deep final">
-    <span class="eyebrow">Travaillons ensemble</span>
-    <h2>Un projet ? Demandez-nous un <span class="serif">devis</span>.</h2>
-    <p>Réponse sous deux jours ouvrés. Les groupes d'épargne et les petits entrepreneurs bénéficient d'un tarif solidaire.</p>
-    <div class="btn-row"><a class="btn btn-wa" href="${waLink("Bonjour Ubora, je souhaite un devis.")}" target="_blank" rel="noopener">Écrire sur WhatsApp</a><a class="btn btn-glass" href="/contact?sujet=${encodeURIComponent("Demande de devis")}">Demander un devis</a></div></div>`;
+  return `<div class="o-appel">
+    <div class="o-appel-txt"><h2>Un projet ? Demandez-nous un <span class="serif">devis</span>.</h2>
+    <p>Réponse sous deux jours ouvrés. Les groupes d'épargne et les petits entrepreneurs bénéficient d'un tarif solidaire.</p></div>
+    <div class="btn-row"><a class="btn btn-accent" href="/contact?sujet=${encodeURIComponent("Demande de devis")}">Demander un devis</a><a class="btn btn-ghost" href="${waLink("Bonjour Ubora, je souhaite un devis.")}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div></div>`;
 }
 function cover(n) {
   const C = { "Terrain": ["#1F7A34", "#6FB33F"], "Programme": ["#0F3170", "#2F5FB0"], "Coopératives": ["#3E7F2A", "#9BC53D"], "Événement": ["#8C4A1F", "#C9793F"], "Partenariat": ["#273B5E", "#4F6A93"], "Formation": ["#0E5A6B", "#2E9CA8"], "Recrutement": ["#4A2F7A", "#7E5BC2"] };
@@ -335,6 +328,7 @@ function menuHTML() {
   const domaine = p => `<a href="${p.chemin}" class="dd-item dd-domaine${p.transversal ? " large" : ""}" style="--c:${p.couleur}"><span class="dd-picto">${picto(p)}</span><span><b>${esc(p.nom)}${p.transversal ? '<em class="dd-tag">Pour tous les domaines</em>' : ""}</b><small>${esc(p.accroche)}</small></span></a>`;
   const appli = o => `<a href="${o.url}" target="_blank" rel="noopener" class="dd-item dd-appli"><img class="dd-ecran" src="/img/solutions/${o.id}-160.webp" alt="" width="64" height="40" loading="lazy" decoding="async"><span><b>${esc(o.nom)} ${ICON.ext}</b><small>${esc(o.court || "")}</small></span></a>`;
   return `
+    <li><a href="/" data-r="">Accueil</a></li>
     <li><a href="/a-propos" data-r="a-propos">À propos</a></li>
     <li><a href="/approche" data-r="approche">Notre approche</a></li>
     <li class="has-dd"><button class="dd-btn" type="button" data-r="solutions" aria-expanded="false">Nos solutions ${ICON.chev}</button>
@@ -343,39 +337,43 @@ function menuHTML() {
         <div class="dd-pied"><a href="/solutions" class="dd-more">Vue d'ensemble des solutions ${ICON.arrow}</a></div></div></li>
     <li><a href="/realisations" data-r="realisations">Nos réalisations</a></li>
     <li><a href="/equipe" data-r="equipe">Notre équipe</a></li>
-    <li class="m-cta"><a class="btn btn-accent" href="/contact">Nous contacter</a></li>`;
+    <li><a href="/contact" data-r="contact">Contact</a></li>
+    <li class="m-cta"><a class="btn btn-accent" href="/contact?sujet=${encodeURIComponent("Demande de devis")}">Demander un devis</a></li>`;
 }
 function footerHTML() {
   const L = CONFIG.legal || {};
   const legal = [L.rccm && "RCCM " + L.rccm, L.idnat && "ID NAT " + L.idnat].filter(Boolean).join(" · ");
   const tel = CONFIG.telephone.replace(/\s/g, "");
   return `<div class="wrap">
-    <div class="foot-social">
-      <p><b>Ubora est une entreprise à caractère social.</b> Nos excédents sont réinvestis dans nos outils, la formation de relais locaux et notre présence sur le terrain.</p>
-    </div>
-    <div class="foot-news">
-      <div class="foot-news-txt"><b>Nouvelles du terrain</b><span>Recevez nos nouvelles par e-mail.</span></div>
-      <form class="news-form" id="newsForm" aria-label="Lettre d'information">
-        <label class="news-label" for="nlEmail">Votre adresse e-mail</label>
-        <div class="news-row"><input id="nlEmail" type="email" required maxlength="160" autocomplete="email" placeholder="Votre adresse e-mail"><input class="hp" id="nlSite" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-accent btn-sm" type="submit">S'inscrire</button></div>
-        <p class="news-note">Des nouvelles de temps en temps, sans publicité. Désinscription à tout moment.</p>
-      </form>
-    </div>
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="brand" href="/"><img class="logo-img" src="/logo-ubora-112.webp" alt="" width="56" height="56" loading="lazy"><span class="brand-txt"><span class="brand-name">Ub<b>o</b>ra</span><span class="brand-sub">Entreprise sociale</span></span></a>
-        <p class="foot-accroche">Partout en RDC, sur le terrain et à distance.</p>
+    <div class="o-pied">
+      <div>
+        <a class="brand" href="/" aria-label="Ubora, accueil"><img class="logo-img" src="/logo-ubora-240.webp" alt="Logo Ubora" width="110" height="110" loading="lazy"></a>
+        <p><b>Ubora est une entreprise à caractère social.</b> Nos excédents sont réinvestis dans nos outils, la formation de relais locaux et notre présence sur le terrain.</p>
       </div>
-      <div class="foot-contact"><h4>Nous joindre</h4><ul>
-        <li><span class="ic">${ICON.phone}</span><a href="tel:${tel}">${esc(CONFIG.telephone)}</a></li>
-        <li><span class="ic">${ICON.mail}</span><a href="mailto:${CONFIG.email}">${esc(CONFIG.email)}</a></li>
-        <li><span class="ic">${ICON.pin}</span><span>${esc(CONFIG.adresse)}</span></li>
-        ${CONFIG.youtube ? `<li><span class="ic">${sv('<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.5v5l4.5-2.5z"/>')}</span><a href="${CONFIG.youtube}" target="_blank" rel="noopener">Nos films sur YouTube</a></li>` : ""}</ul>
+      <div><h4>Nouvelles du terrain</h4>
+        <form class="news-form" id="newsForm" aria-label="Lettre d'information">
+          <label class="news-label" for="nlEmail">Votre adresse e-mail</label>
+          <div class="news-row"><input id="nlEmail" type="email" required maxlength="160" autocomplete="email" placeholder="Votre adresse e-mail"><input class="hp" id="nlSite" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-accent btn-sm" type="submit">S'inscrire</button></div>
+          <p class="news-note">Des nouvelles de temps en temps, sans publicité. Désinscription à tout moment.</p>
+        </form>
+      </div>
+      <div><h4>Informations</h4><ul>
+        <li><a href="/mentions">Mentions légales</a></li>
+        <li><a href="/confidentialite">Confidentialité et cookies</a></li>
+        <li><a href="/conditions">Conditions d'utilisation</a></li>
+        <li><a href="https://admin.uborardc.com" rel="nofollow">Espace équipe</a></li>
+        <li><button class="lien" id="themeBtn" type="button" aria-label="Thème sombre" aria-pressed="false">Thème sombre</button></li></ul>
+      </div>
+      <div><h4>Nous joindre</h4><ul>
+        <li><a href="tel:${tel}">${esc(CONFIG.telephone)}</a></li>
+        <li><a href="mailto:${CONFIG.email}">${esc(CONFIG.email)}</a></li>
+        <li>${esc(CONFIG.adresse)}</li>
+        ${CONFIG.youtube ? `<li><a href="${CONFIG.youtube}" target="_blank" rel="noopener">Nos films sur YouTube</a></li>` : ""}</ul>
       </div>
     </div>
-    <div class="foot-bottom">
+    <div class="o-legal">
       <span>© ${new Date().getFullYear()} Ubora, entreprise sociale${legal ? ` · <span class="foot-legal">${esc(legal)}</span>` : ""}</span>
-      <span class="foot-links"><a href="/mentions">Mentions légales</a><a href="/confidentialite">Confidentialité et cookies</a><a href="/conditions">Conditions d'utilisation</a><a href="https://admin.uborardc.com" rel="nofollow">Espace équipe</a></span>
+      <span>Partout en RDC, sur le terrain et à distance.</span>
     </div>
   </div>`;
 }
@@ -418,11 +416,11 @@ function pageHome() {
     </div>
   </section>
 
-  <section class="r-chiffres" aria-label="Ubora en chiffres"><div class="wrap"><ul>
-    <li><b data-compte="${POLES.length}">${POLES.length}</b><span>domaines d'intervention</span></li>
-    <li><b data-compte="${enLigne}">${enLigne}</b><span>applications en ligne</span></li>
-    <li><b data-compte="140" data-suffixe="+">140+</b><span>cours à l'Académie</span></li>
-    <li><b>Hors ligne</b><span>nos outils marchent sans réseau</span></li>
+  <section class="o-reperes" aria-label="Ubora en bref"><div class="wrap"><ul>
+    <li><b>Entreprise à caractère social</b><span>Les excédents sont réinvestis dans les outils et le terrain</span></li>
+    <li><b>Lubumbashi, Haut-Katanga</b><span>Siège, avenue Mapendo, Q. Kalubwe</span></li>
+    <li><b>Tarif solidaire</b><span>Pour les groupes et les petits entrepreneurs</span></li>
+    <li><b>Toute la RDC</b><span>Sur le terrain et à distance, même sans réseau</span></li>
   </ul></div></section>
 
   <section class="r-globe" aria-labelledby="titre-globe"><div class="wrap r-globe-in">
@@ -434,16 +432,28 @@ function pageHome() {
       <span class="eyebrow">Où nous intervenons</span>
       <h2 id="titre-globe">Basés à Lubumbashi, au service de toute la <span class="serif">RDC</span>.</h2>
       <p>Notre siège est à Lubumbashi, dans le Haut-Katanga. Nous travaillons partout en RDC, sur le terrain et à distance : nos applications fonctionnent même sans réseau.</p>
-      <ul class="r-globe-reperes">
-        <li><b>Lubumbashi</b><span>notre siège, dans le Haut-Katanga</span></li>
+      <ul class="o-stats">
+        <li><b data-compte="${POLES.length}">${POLES.length}</b><span>domaines d'intervention</span></li>
         <li><b data-compte="26">26</b><span>provinces où nous pouvons intervenir</span></li>
+        <li><b data-compte="${enLigne}">${enLigne}</b><span>applications en ligne</span></li>
+        <li><b data-compte="140" data-suffixe="+">140+</b><span>cours à l'Académie</span></li>
       </ul>
     </div>
   </div></section>
 
   <section id="poles"><div class="wrap">
     ${secHead("Nos domaines", `Un accompagnement <span class="serif">complet</span>`)}
-    <div class="r-poles">${POLES.map(p => `<a class="r-pole${p.transversal ? " transversal" : ""}" href="${p.chemin}" style="--c:${p.couleur}"><span class="mk">${picto(p)}</span><b>${esc(p.nom)}</b><span>${esc(p.accroche)}</span></a>`).join("")}</div>
+    <div class="o-tuiles">${POLES.map(p => `<a class="o-tuile${p.transversal ? " transversal" : ""}" href="${p.chemin}" style="--c:${p.couleur}"><span class="mk">${picto(p)}</span><h3>${esc(p.nom)}</h3><p>${esc(p.accroche)}</p><span class="plus">En savoir plus →</span></a>`).join("")}</div>
+  </div></section>
+
+  <section class="o-brume"><div class="wrap o-duo">
+    ${photo("coop", "(max-width: 900px) 100vw, 48vw", pole("cooperatives").photo[1], ' loading="lazy"')}
+    <div>
+      <span class="eyebrow">Pour qui</span>
+      <h2>Ceux qui peuvent payer financent l'accompagnement de ceux qui ne le peuvent pas.</h2>
+      <ul class="o-puces"><li>Groupes d'épargne</li><li>Petits entrepreneurs</li><li>Coopératives</li><li>Femmes et jeunes</li><li>Bailleurs, ONG et programmes</li><li>Institutions financières et acheteurs</li></ul>
+      <a class="link" href="/a-propos#modele">Notre modèle d'entreprise sociale ${ICON.arrow}</a>
+    </div>
   </div></section>
 
   ${vitrine()}
@@ -470,12 +480,7 @@ function pageHome() {
     </div>
   </div></section>
 
-  <section class="r-citation"><div class="wrap">
-    <blockquote><p>Ceux qui peuvent payer financent l'accompagnement de ceux qui ne le peuvent pas.</p>
-      <footer><a class="link" href="/a-propos#modele">Notre modèle d'entreprise sociale ${ICON.arrow}</a></footer></blockquote>
-  </div></section>
-
-  ${news.length ? `<section><div class="wrap">
+  ${news.length ? `<section class="band"><div class="wrap">
     ${secHead("Actualités", "Nouvelles du terrain", "", `<a class="btn btn-ghost" href="/actualites">Toutes les actualités ${ICON.arrow}</a>`)}
     <div class="news-grid">${news.map(newsCard).join("")}</div>
   </div></section>` : ""}`;
@@ -499,11 +504,11 @@ function pageAbout() {
     lead: "Ubora veut dire « excellence » en swahili : c'est ce que nous devons à ceux que nous accompagnons, qui n'ont pas droit à l'erreur." }) + `
   <section class="pg-barre"><div class="wrap"><nav class="pg-onglets" aria-label="Sur cette page">${ongletsPropos.map(([id, t]) => `<a href="#${id}" data-scroll="${id}">${t}</a>`).join("")}</nav></div></section>
 
-  <section id="mission"><div class="wrap two">
+  <section id="mission"><div class="wrap o-duo">
+    ${photo("terrain", "(max-width: 900px) 100vw, 48vw", "Une communauté réunie en plein air", ' fetchpriority="high"')}
     <div><span class="eyebrow">Mission</span>
-      <p class="quote">Aider les entreprises et les communautés congolaises à tenir face aux chocs, puis à grandir.</p></div>
-    <div class="prose-sm">
-      <p>La plupart des entreprises du pays restent informelles et loin du crédit : au moindre choc, elles perdent ce qu'elles ont construit. Nous renforçons ce qui les rend solides : l'organisation, l'épargne, le crédit, les compétences et des outils adaptés au terrain.</p>
+      <p class="quote">Aider les entreprises et les communautés congolaises à tenir face aux chocs, puis à grandir.</p>
+      <p class="lead">La plupart des entreprises du pays restent informelles et loin du crédit : au moindre choc, elles perdent ce qu'elles ont construit. Nous renforçons ce qui les rend solides : l'organisation, l'épargne, le crédit, les compétences et des outils adaptés au terrain.</p>
     </div>
   </div></section>
 
@@ -554,22 +559,15 @@ function pageSolutions() {
     : `<li class="bientot"><span class="mk" style="background:${o.couleur}">${picto(o)}</span><span><b>${esc(o.nom)}</b><small>En construction</small></span></li>`;
   const outilsDe = id => OUTILS.filter(o => o.pole === id);
   const orga = outilsDe("conseil");
-  return `<section class="pg-tete"><div class="wrap">
-    <div class="pg-hero">
-      <div class="pg-hero-txt">
-        <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span>Nos solutions</span></nav>
-        <span class="eyebrow">Nos solutions</span>
-        <h1>Sept domaines, et les outils qui les <span class="serif">servent</span>.</h1>
-        <p>Du premier franc épargné au premier contrat de vente : chaque domaine tient un maillon, avec des applications pensées pour le terrain.</p>
-      </div>
-      <div class="pg-hero-photo">${photo("akiba", "(max-width: 900px) 100vw, 55vw", "Un groupe d'épargne tient ses comptes sur téléphone", ' fetchpriority="high"')}</div>
-    </div>
+  return pageHead({ title: `Sept domaines, et les outils qui les <span class="serif">servent</span>.`, crumbs: [["Nos solutions"]],
+    lead: "Du premier franc épargné au premier contrat de vente : chaque domaine tient un maillon, avec des applications pensées pour le terrain." }) + `
+  <section class="pg-barre"><div class="wrap">
     <nav class="pg-onglets" aria-label="Aller à un domaine">${POLES.map(p => `<a href="#${p.id}" data-scroll="${p.id}">${esc(p.nom)}</a>`).join("")}${orga.length ? `<a href="#organisations" data-scroll="organisations">Organisations</a>` : ""}</nav>
   </div></section>
   <section class="pg-liste"><div class="wrap">
     ${POLES.map(p => { const o = outilsDe(p.id); return `<article class="pg-carte" id="${p.id}" style="--c:${p.couleur}">
       <div class="pg-carte-g">
-        ${p.photo ? `<div class="pg-carte-photo">${photo(p.photo[0], "(max-width: 900px) 100vw, 360px", p.photo[1]).replace("<img ", '<img loading="lazy" ')}</div>` : ""}
+        <span class="mk">${picto(p)}</span>
         <h2>${esc(p.nom)}</h2>
         <p class="pg-accroche">${esc(p.accroche)}</p>
         <p>${esc(p.lead)}</p>
@@ -702,14 +700,15 @@ function pagePole(id) {
 
   ${P.video ? blocVideo(P.video) : ""}
 
-  <section id="contexte"><div class="wrap two">
-    <div>
+  <section id="contexte"><div class="wrap${P.photo ? " o-duo" : ""}">
+    ${P.photo ? photo(P.photo[0], "(max-width: 900px) 100vw, 48vw", P.photo[1], ' fetchpriority="high"') : ""}
+    <div class="o-texte">
       <span class="eyebrow">Le contexte en RDC</span>
       <h2 class="h2-md">Ce que nous constatons sur le terrain</h2>
       <p class="lead">${esc(P.contexte.intro)}</p>
       ${P.avec ? `<details class="definition"><summary>Qu'est-ce qu'une AVEC ?</summary><p>${esc(AVEC.definition)}</p></details>` : ""}
+      ${constats(P.contexte.constats)}
     </div>
-    <div class="panel">${constats(P.contexte.constats)}</div>
   </div></section>
 
   ${P.programmes ? `<section class="band"><div class="wrap">
@@ -996,9 +995,9 @@ function pageOng() {
   return pageHead({ eyebrow: "UBORA · association à vocation d'ONG", title: `L'association UBORA, au service des <span class="serif">communautés</span>.`, crumbs: [["À propos", "/a-propos"], ["L'association UBORA"]], photo: ["terrain", "Une communauté réunie en plein air"],
     lead: "L'association sans but lucratif de l'écosystème Ubora : des projets communautaires financés par des dons et des subventions, pour les femmes, les jeunes et les plus vulnérables.",
     extra: `<div class="btn-row"><a class="btn btn-accent" href="${LANGUE === "en" ? "https://uborardc.org/en/" : "https://uborardc.org/"}">Visiter le site de l'association : uborardc.org ${ICON.arrow}</a><a class="btn btn-glass" href="${sujet}">Financer un projet de l'association ${ICON.arrow}</a><a class="btn btn-glass" href="#lien" data-scroll="lien">L'association et l'entreprise sociale</a></div>` }) + `
-  <section><div class="wrap two">
-    <div><span class="eyebrow">Vision</span><p class="quote">${esc(ONG.vision)}</p></div>
-    <div class="prose-sm"><p><b>Mission.</b> ${esc(ONG.mission)}</p><p class="muted">${esc(ONG.statut)} ${esc(ONG.creation)}</p>
+  <section><div class="wrap o-duo">
+    ${photo("terrain", "(max-width: 900px) 100vw, 48vw", "Une communauté réunie en plein air", ' fetchpriority="high"')}
+    <div class="prose-sm"><span class="eyebrow">Vision</span><p class="quote">${esc(ONG.vision)}</p><p><b>Mission.</b> ${esc(ONG.mission)}</p><p class="muted">${esc(ONG.statut)} ${esc(ONG.creation)}</p>
       <div class="publics"><b>Valeurs</b>${ONG.valeurs.map(v => `<span>${esc(v)}</span>`).join("")}</div></div>
   </div></section>
   <section class="band"><div class="wrap">
@@ -1018,11 +1017,10 @@ function pageOng() {
     <h3 class="sous-titre">Ensemble</h3>
     <ol class="relais-temps complements">${ONG.complementarite.map(([t, x], i) => `<li><span class="bn">${i + 1}</span><div><b>${esc(t)}</b><span>${esc(x)}</span></div></li>`).join("")}</ol>
   </div></section>
-  <section class="tight-top"><div class="wrap"><div class="deep final">
-    <span class="eyebrow">Agir avec l'association</span>
-    <h2>Financer un projet, devenir membre, <span class="serif">s'engager</span>.</h2>
-    <p>Dons, subventions, partenariats ou adhésion : écrivez-nous, une personne de l'association vous répond.</p>
-    <div class="btn-row"><a class="btn btn-wa" href="${waLink("Bonjour, je souhaite agir avec l'association UBORA.")}" target="_blank" rel="noopener">Écrire sur WhatsApp</a><a class="btn btn-glass" href="/approche#bailleurs">Confier une mission à l'entreprise sociale</a></div>
+  <section><div class="wrap"><div class="o-appel">
+    <div class="o-appel-txt"><h2>Financer un projet, devenir membre, <span class="serif">s'engager</span>.</h2>
+    <p>Dons, subventions, partenariats ou adhésion : écrivez-nous, une personne de l'association vous répond.</p></div>
+    <div class="btn-row"><a class="btn btn-accent" href="${waLink("Bonjour, je souhaite agir avec l'association UBORA.")}" target="_blank" rel="noopener">Écrire sur WhatsApp</a><a class="btn btn-ghost" href="/approche#bailleurs">Confier une mission à l'entreprise sociale</a></div>
   </div></div></section>`;
 }
 
@@ -1079,7 +1077,7 @@ function pageMentions() {
     <p>L'association UBORA, présentée sur <a href="/ong">sa page</a>, est une personne morale distincte de l'entreprise sociale.</p>
     <h2>Hébergement</h2><p>Le site est hébergé par Cloudflare, Inc. (États-Unis), qui gère aussi le nom de domaine et l'acheminement des e-mails. Les données des formulaires sont conservées par Supabase, Inc., sur des serveurs situés à Francfort, en Allemagne.</p>
     <h2>Propriété intellectuelle</h2><p>Le logo, les noms Ubora AVEC, Ubora PME, Ubora Coop, Ubora Fin, Ubora Market, Ubora Vert, Ubora Académie, Ubora Hub et AKIBA, ainsi que les textes, les films et les documents de ce site, appartiennent à Ubora. Toute reproduction sans autorisation écrite est interdite.</p>
-    <p>Les polices Ubuntu (Ubuntu Font Licence 1.0) et IBM Plex Mono (SIL Open Font License 1.1) sont servies par le site lui-même, selon leur licence.</p>
+    <p>La police Inter (SIL Open Font License 1.1) est servie par le site lui-même, selon sa licence.</p>
     <h2>Photos</h2><p>Les photos d'ambiance proviennent de la banque d'images Unsplash et sont utilisées selon sa licence. Elles illustrent nos domaines d'intervention et ne représentent pas des clients ni des projets d'Ubora. Les photos des pages « Notre équipe » et « Nos réalisations » sont les nôtres.</p>
     <h2>Signaler un contenu</h2><p>Une erreur, un contenu qui vous concerne ou qui vous semble illicite ? Écrivez à <a href="mailto:${CONFIG.email}">${esc(CONFIG.email)}</a> : nous répondons sous deux jours ouvrés.</p>
     ${piedLegal()}
@@ -1609,7 +1607,7 @@ function boot() {
     const terre = (lon, lat) => dedans(lon, lat, AFRIQUE) || dedans(lon, lat, MADAGASCAR);
     const pts = fibo(petit ? 1300 : 2200, (lon, lat) => terre(lon, lat) ? -1 : 0)
       .concat(fibo(petit ? 20000 : 32000, (lon, lat) => dedans(lon, lat, RDC) ? 2 : terre(lon, lat) ? 1 : -1));
-    const COUL = ["rgb(150,196,170)", "rgb(196,232,206)", "rgb(141,203,79)"], TAILLE = [1.4, 1.8, 2.3], BASE = [.32, .8, 1];
+    const COUL = ["rgb(150,175,225)", "rgb(77,184,58)", "rgb(182,240,156)"], TAILLE = [1.4, 1.8, 2.3], BASE = [.32, .8, 1];
     const etiquette = T("Lubumbashi · siège"), pays = T("RDC");
     let W = 0, H = 0, dpr = 1, Rr = 0, lon0 = 22, lat0 = -6, vx = 0, vy = 0, glisse = false, px = 0, py = 0, repos = -1e9, actif = false, raf = 0;
     const norm = x => ((x + 180) % 360 + 360) % 360 - 180;
@@ -1630,12 +1628,12 @@ function boot() {
       const cx = W / 2, cy = H / 2, l0 = lon0 * D2R, c0 = Math.cos(lat0 * D2R), s0 = Math.sin(lat0 * D2R);
       /* halo, puis la sphère éclairée en haut à gauche */
       const g = ctx.createRadialGradient(cx, cy, Rr * .6, cx, cy, Rr * 1.25);
-      g.addColorStop(0, "rgba(141,203,79,.14)"); g.addColorStop(.55, "rgba(141,203,79,.07)"); g.addColorStop(1, "rgba(141,203,79,0)");
+      g.addColorStop(0, "rgba(77,184,58,.10)"); g.addColorStop(.55, "rgba(77,184,58,.06)"); g.addColorStop(1, "rgba(77,184,58,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rr * 1.25, 0, 7); ctx.fill();
       const d = ctx.createRadialGradient(cx - Rr * .35, cy - Rr * .4, Rr * .1, cx, cy, Rr);
-      d.addColorStop(0, "#1E7A50"); d.addColorStop(1, "#06301F");
+      d.addColorStop(0, "#1C3A78"); d.addColorStop(1, "#0A1633");
       ctx.fillStyle = d; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.fill();
-      ctx.strokeStyle = "rgba(190,235,205,.22)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = "rgba(160,190,240,.18)"; ctx.lineWidth = 1; ctx.stroke();
       /* les points : la face cachée n'est pas dessinée, ceux du bord sont plus petits et plus pâles */
       for (let k = 0; k < 3; k++) {
         ctx.fillStyle = COUL[k];
@@ -1652,8 +1650,8 @@ function boot() {
       const c = proj(-3.2 * D2R, 23.5 * D2R, c0, s0, l0);
       if (c[2] > .25) {
         ctx.globalAlpha = Math.min(1, (c[2] - .25) * 2);
-        ctx.font = "700 " + Math.round(Rr * .075) + "px Ubuntu, system-ui, sans-serif"; ctx.textAlign = "center";
-        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(4,30,19,.75)"; ctx.strokeText(pays, cx + c[0] * Rr, cy - c[1] * Rr);
+        ctx.font = "700 " + Math.round(Rr * .075) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(8,16,36,.75)"; ctx.strokeText(pays, cx + c[0] * Rr, cy - c[1] * Rr);
         ctx.fillStyle = "#fff"; ctx.fillText(pays, cx + c[0] * Rr, cy - c[1] * Rr);
         ctx.globalAlpha = 1;
       }
@@ -1664,18 +1662,18 @@ function boot() {
         ctx.globalAlpha = Math.min(1, m[2] * 3);
         if (!immobile) for (let r = 0; r < 2; r++) {
           const ph = ((t / 2200) + r / 2) % 1;
-          ctx.strokeStyle = "rgba(242,183,5," + ((1 - ph) * .9).toFixed(3) + ")"; ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(242,166,90," + ((1 - ph) * .9).toFixed(3) + ")"; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(mx, my, 4 + ph * Rr * .14, 0, 7); ctx.stroke();
         }
-        ctx.fillStyle = "#F2B705"; ctx.beginPath(); ctx.arc(mx, my, 5, 0, 7); ctx.fill();
+        ctx.fillStyle = "#F2A65A"; ctx.beginPath(); ctx.arc(mx, my, 5, 0, 7); ctx.fill();
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(mx, my, 2, 0, 7); ctx.fill();
         const fs = Math.max(12, Math.round(Rr * .06));
-        ctx.font = "500 " + fs + "px Ubuntu, system-ui, sans-serif";
+        ctx.font = "500 " + fs + "px Inter, system-ui, sans-serif";
         let lx = mx + Rr * .1; const ly = my + Rr * .16, tw = ctx.measureText(etiquette).width;
         if (lx + tw + 16 > W) lx = W - tw - 16;
         ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(mx + 3, my + 3); ctx.lineTo(lx, ly - fs * .4); ctx.stroke();
-        ctx.fillStyle = "rgba(4,30,19,.85)"; ctx.fillRect(lx - 6, ly - fs - 4, tw + 12, fs + 12);
+        ctx.fillStyle = "rgba(8,16,36,.82)"; ctx.fillRect(lx - 6, ly - fs - 4, tw + 12, fs + 12);
         ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(etiquette, lx, ly + 1);
         ctx.globalAlpha = 1;
       }

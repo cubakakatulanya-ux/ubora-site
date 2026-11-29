@@ -4,6 +4,7 @@ Mis à jour le 14 novembre 2026. Ce fichier n'est pas publié sur le site (les f
 
 | Élément | Où | Licence | Usage commercial | Obligations | État |
 |---|---|---|---|---|---|
+| Police Inter (variable, 100 à 900) | `polices/inter-latin-variable.woff2` | SIL Open Font License 1.1 | Oui | Garder la licence (`polices/LICENCE-Inter.txt`) ; seule police servie depuis le 29 novembre 2026 |
 | Police Ubuntu (300, 400, 500, 700, 400 italique) | `polices/ubuntu-*.woff2` | Ubuntu Font Licence 1.0 | Oui | Garder la licence avec les fichiers (`polices/LICENCE-Ubuntu.txt`) ; ne pas vendre la police seule | Conforme |
 | Police IBM Plex Mono (400, 500) | `polices/ibm-plex-mono-*.woff2` | SIL Open Font License 1.1 | Oui | Garder la licence (`polices/LICENCE-IBM-Plex-Mono.txt`) ; ne pas vendre la police seule | Conforme |
 | supabase-js 2.45.4 | `lib/supabase-2.45.4.min.js` | MIT | Oui | Licence et copyright joints (`lib/LICENCE-supabase-js.txt`) | Conforme ; empreinte SRI vérifiée identique à l'original de jsDelivr |

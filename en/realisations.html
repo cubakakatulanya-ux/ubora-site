@@ -34,22 +34,22 @@
 <link rel="manifest" href="/site.webmanifest">
 
 <script src="/theme.js"></script>
-<link rel="preload" href="/polices/ubuntu-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/polices/ubuntu-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.min.css?v=67e61ad9fb">
+<link rel="preload" href="/polices/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.min.css?v=7800d0f038">
 </head>
 <body>
 <a class="skip" href="#app">Skip to content</a>
 <div class="progress-top" id="readBar"></div>
 
-<div class="barre-haut"><div class="wrap"><span>Lubumbashi, Haut-Katanga · DRC · Monday to Friday, 8 am to 4 pm</span><span class="bh-droite"><a href="tel:+243998275144">+243 998 275 144</a><a href="mailto:contact@uborardc.com">contact@uborardc.com</a></span></div></div>
+<div class="barre-haut"><div class="wrap"><div class="bh-gr"><div>Lubumbashi · Haut-Katanga · DRC</div><div class="bh-s"><a class="bh-clair" href="tel:+243998275144">+243 998 275 144</a></div><div class="bh-s"><a class="bh-clair" href="mailto:contact@uborardc.com">contact@uborardc.com</a></div></div><div class="bh-gr"><div class="bh-s">Monday to Friday, 8 am to 4 pm</div><a class="bh-or" href="https://wa.me/243998275144" target="_blank" rel="noopener">WhatsApp</a></div></div></div>
 <header class="site-header">
   <div class="wrap nav">
     <a class="brand" href="/en" aria-label="Ubora, back to home page">
-      <img class="logo-img" src="/logo-ubora-112.webp" alt="" width="50" height="50">
+      <img class="logo-img" src="/logo-ubora-112.webp" alt="" width="60" height="60">
       <span class="brand-txt"><span class="brand-name">Ub<b>o</b>ra</span><span class="brand-sub">Social enterprise</span></span>
     </a>
     <nav class="site-nav" aria-label="Main menu"><ul class="menu" id="menu">
+    <li><a href="/en" data-r="">Home</a></li>
     <li><a href="/en/a-propos" data-r="a-propos">About us</a></li>
     <li><a href="/en/approche" data-r="approche">Our approach</a></li>
     <li class="has-dd"><button class="dd-btn" type="button" data-r="solutions" aria-expanded="false">Our solutions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -58,14 +58,11 @@
         <div class="dd-pied"><a href="/en/solutions" class="dd-more">Overview of our solutions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div></li>
     <li><a href="/en/realisations" data-r="realisations">Our work</a></li>
     <li><a href="/en/equipe" data-r="equipe">Our team</a></li>
-    <li class="m-cta"><a class="btn btn-accent" href="/en/contact">Contact us</a></li></ul></nav>
+    <li><a href="/en/contact" data-r="contact">Contact</a></li>
+    <li class="m-cta"><a class="btn btn-accent" href="/en/contact?sujet=Demande%20de%20devis">Request a quote</a></li></ul></nav>
     <div class="nav-actions">
-      <a class="icon-btn lang-btn" id="langBtn" href="/realisations" hreflang="fr" lang="fr" aria-label="Version française">FR</a>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="Dark theme" aria-pressed="false">
-        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-      <a class="btn btn-accent btn-sm" href="/en/contact">Contact us</a>
+      <div><a class="icon-btn lang-btn" id="langBtn" href="/realisations" hreflang="fr" lang="fr" aria-label="Version française">FR</a></div>
+      <a class="btn btn-accent btn-sm" href="/en/contact?sujet=Demande%20de%20devis">Request a quote</a>
       <button class="icon-btn burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -73,11 +70,10 @@
   </div>
 </header>
 
-<main id="app" tabindex="-1" data-pre="https://uborardc.com/en/realisations"><section class="pg-tete"><div class="wrap"><div class="pg-hero pg-hero-clair"><div class="pg-hero-txt"><nav class="crumbs" aria-label="Breadcrumb"><a href="/en">Home</a><span>Our work</span></nav>
-      <span class="eyebrow">Our work</span>
+<main id="app" tabindex="-1" data-pre="https://uborardc.com/en/realisations"><section class="o-tete"><div class="wrap"><div class="o-tete-txt"><nav class="crumbs" aria-label="Breadcrumb"><a href="/en">Home</a><span>Our work</span></nav>
       <h1>What we have done, and what it has <span class="serif">changed</span>.</h1>
       <p class="lead">What we have already built and, soon, the programmes carried out in the field with our partners: the context, what we did, the results.</p>
-      </div></div></div></section>
+      </div></div></section>
   <section><div class="wrap">
     <div class="sec-head"><div><span class="eyebrow">Already in place</span><h2>What we have built</h2><p class="lead">Tools and content in use, which anyone can open and check.</p></div></div>
     <div class="grid-3 deja">
@@ -89,39 +85,41 @@
     
     <div class="empty"><b>Our work will be presented here soon.</b><p>Are you preparing a programme with savings groups, entrepreneurs or cooperatives? Let's talk about what we can do together.</p><a class="btn btn-primary" href="/en/contact?sujet=Partenariat">Write to us</a></div>
   </div></section>
-  <section><div class="wrap"><div class="deep final">
-    <span class="eyebrow">Let's work together</span>
-    <h2>A project? Ask us for a <span class="serif">quote</span>.</h2>
-    <p>We reply within two working days. Savings groups and small entrepreneurs pay a reduced rate.</p>
-    <div class="btn-row"><a class="btn btn-wa" href="https://wa.me/243998275144?text=Bonjour%20Ubora%2C%20je%20souhaite%20un%20devis." target="_blank" rel="noopener">Message us on WhatsApp</a><a class="btn btn-glass" href="/en/contact?sujet=Demande%20de%20devis">Request a quote</a></div></div></div></section></main>
+  <section><div class="wrap"><div class="o-appel">
+    <div class="o-appel-txt"><h2>A project? Ask us for a <span class="serif">quote</span>.</h2>
+    <p>We reply within two working days. Savings groups and small entrepreneurs pay a reduced rate.</p></div>
+    <div class="btn-row"><a class="btn btn-accent" href="/en/contact?sujet=Demande%20de%20devis">Request a quote</a><a class="btn btn-ghost" href="https://wa.me/243998275144?text=Bonjour%20Ubora%2C%20je%20souhaite%20un%20devis." target="_blank" rel="noopener">Message us on WhatsApp</a></div></div></div></section></main>
 
 <footer class="site-footer" id="footer"><div class="wrap">
-    <div class="foot-social">
-      <p><b>Ubora is a social enterprise.</b> Our surpluses are reinvested in our tools, in training local facilitators and in our presence in the field.</p>
-    </div>
-    <div class="foot-news">
-      <div class="foot-news-txt"><b>News from the field</b><span>Get our news by e-mail.</span></div>
-      <form class="news-form" id="newsForm" aria-label="Newsletter">
-        <label class="news-label" for="nlEmail">Your e-mail address</label>
-        <div class="news-row"><input id="nlEmail" type="email" required maxlength="160" autocomplete="email" placeholder="Your e-mail address"><input class="hp" id="nlSite" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-accent btn-sm" type="submit">Subscribe</button></div>
-        <p class="news-note">Occasional news, no advertising. Unsubscribe at any time.</p>
-      </form>
-    </div>
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="brand" href="/en"><img class="logo-img" src="/logo-ubora-112.webp" alt="" width="56" height="56" loading="lazy"><span class="brand-txt"><span class="brand-name">Ub<b>o</b>ra</span><span class="brand-sub">Social enterprise</span></span></a>
-        <p class="foot-accroche">Across the DRC, in the field and remotely.</p>
+    <div class="o-pied">
+      <div>
+        <a class="brand" href="/en" aria-label="Ubora, home"><img class="logo-img" src="/logo-ubora-240.webp" alt="Ubora logo" width="110" height="110" loading="lazy"></a>
+        <p><b>Ubora is a social enterprise.</b> Our surpluses are reinvested in our tools, in training local facilitators and in our presence in the field.</p>
       </div>
-      <div class="foot-contact"><h4>Get in touch</h4><ul>
-        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><a href="tel:+243998275144">+243 998 275 144</a></li>
-        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><a href="mailto:contact@uborardc.com">contact@uborardc.com</a></li>
-        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Avenue Mapendo, Q. Kalubwe, Lubumbashi, DRC</span></li>
-        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><a href="https://www.youtube.com/@uborardc" target="_blank" rel="noopener">Our films on YouTube</a></li></ul>
+      <div><h4>News from the field</h4>
+        <form class="news-form" id="newsForm" aria-label="Newsletter">
+          <label class="news-label" for="nlEmail">Your e-mail address</label>
+          <div class="news-row"><input id="nlEmail" type="email" required maxlength="160" autocomplete="email" placeholder="Your e-mail address"><input class="hp" id="nlSite" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-accent btn-sm" type="submit">Subscribe</button></div>
+          <p class="news-note">Occasional news, no advertising. Unsubscribe at any time.</p>
+        </form>
+      </div>
+      <div><h4>Information</h4><ul>
+        <li><a href="/en/mentions">Legal notice</a></li>
+        <li><a href="/en/confidentialite">Privacy and cookies</a></li>
+        <li><a href="/en/conditions">Terms of use</a></li>
+        <li><a href="https://admin.uborardc.com" rel="nofollow">Team area</a></li>
+        <li><button class="lien" id="themeBtn" type="button" aria-label="Dark theme" aria-pressed="false">Dark theme</button></li></ul>
+      </div>
+      <div><h4>Get in touch</h4><ul>
+        <li><a href="tel:+243998275144">+243 998 275 144</a></li>
+        <li><a href="mailto:contact@uborardc.com">contact@uborardc.com</a></li>
+        <li>Avenue Mapendo, Q. Kalubwe, Lubumbashi, DRC</li>
+        <li><a href="https://www.youtube.com/@uborardc" target="_blank" rel="noopener">Our films on YouTube</a></li></ul>
       </div>
     </div>
-    <div class="foot-bottom">
+    <div class="o-legal">
       <span>© 2026 Ubora, social enterprise · <span class="foot-legal">RCCM CD/KNM/RCCM/24-A-04755 · ID NAT 01-G4701-N86995I</span></span>
-      <span class="foot-links"><a href="/en/mentions">Legal notice</a><a href="/en/confidentialite">Privacy and cookies</a><a href="/en/conditions">Terms of use</a><a href="https://admin.uborardc.com" rel="nofollow">Team area</a></span>
+      <span>Across the DRC, in the field and remotely.</span>
     </div>
   </div></footer>
 
@@ -133,10 +131,10 @@
 </button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="application/json" id="ubora-donnees">{"actualites":[],"formations":[],"offres":[],"equipe":[],"realisations":[]}</script> <script src="/i18n.js?v=67e61ad9fb"></script>
-<script src="/data.js?v=67e61ad9fb"></script>
-<script src="/db.js?v=67e61ad9fb"></script>
-<script src="/app.js?v=67e61ad9fb"></script>
+<script type="application/json" id="ubora-donnees">{"actualites":[],"formations":[],"offres":[],"equipe":[],"realisations":[]}</script> <script src="/i18n.js?v=7800d0f038"></script>
+<script src="/data.js?v=7800d0f038"></script>
+<script src="/db.js?v=7800d0f038"></script>
+<script src="/app.js?v=7800d0f038"></script>
 
 </body>
 </html>
