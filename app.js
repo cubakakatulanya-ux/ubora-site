@@ -287,12 +287,16 @@ function finalCta() {
     <div class="btn-row"><a class="btn btn-accent" href="/contact?sujet=${encodeURIComponent("Demande de devis")}">Demander un devis</a><a class="btn btn-ghost" href="${waLink("Bonjour Ubora, je souhaite un devis.")}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div></div>`;
 }
 function cover(n) {
-  const C = { "Terrain": ["#1F7A34", "#6FB33F"], "Programme": ["#0F3170", "#2F5FB0"], "Coopératives": ["#3E7F2A", "#9BC53D"], "Événement": ["#8C4A1F", "#C9793F"], "Partenariat": ["#273B5E", "#4F6A93"], "Formation": ["#0E5A6B", "#2E9CA8"], "Recrutement": ["#4A2F7A", "#7E5BC2"] };
+  const C = { "Terrain": ["#1F7A34", "#6FB33F"], "Programme": ["#0F3170", "#2F5FB0"], "Coopératives": ["#3E7F2A", "#9BC53D"], "Événement": ["#8C4A1F", "#C9793F"], "Partenariat": ["#273B5E", "#4F6A93"], "Formation": ["#0E5A6B", "#2E9CA8"], "Recrutement": ["#4A2F7A", "#7E5BC2"], "Entrepreneuriat": ["#14234B", "#1B7F4E"] };
   const [a, b] = C[n.categorie] || ["#0F3170", "#23843A"];
   return `<div class="cover" style="background:linear-gradient(135deg,${a},${b})"><span class="cat">${esc(n.categorie)}</span></div>`;
 }
+/* Les publications de la catégorie « Entrepreneuriat » ont leur propre rubrique, /articles ; les autres sont des actualités. */
+const CAT_ARTICLES = "Entrepreneuriat";
+const estArticle = n => n.categorie === CAT_ARTICLES;
+const cheminNews = n => (estArticle(n) ? "/articles/" : "/actualites/") + n.slug;
 function newsCard(n) {
-  return `<a class="card-news" href="/actualites/${esc(n.slug)}" data-f="${cle(n.categorie)}">${cover(n)}
+  return `<a class="card-news" href="${esc(cheminNews(n))}" data-f="${cle(n.categorie)}">${cover(n)}
     <span class="date">${fmtDate(n.date)}</span><h3>${esc(n.titre)}</h3><p>${esc(n.extrait)}</p></a>`;
 }
 function allNews() {
@@ -336,6 +340,7 @@ function menuHTML() {
         <div class="dd-col dd-outils"><h5>Applications en ligne</h5>${enLigne.map(appli).join("")}</div>
         <div class="dd-pied"><a href="/solutions" class="dd-more">Vue d'ensemble des solutions ${ICON.arrow}</a></div></div></li>
     <li><a href="/realisations" data-r="realisations">Nos réalisations</a></li>
+    <li><a href="/articles" data-r="articles">Articles</a></li>
     <li><a href="/equipe" data-r="equipe">Notre équipe</a></li>
     <li><a href="/contact" data-r="contact">Contact</a></li>
     <li class="m-cta"><a class="btn btn-accent" href="/contact?sujet=${encodeURIComponent("Demande de devis")}">Demander un devis</a></li>`;
@@ -378,7 +383,7 @@ function footerHTML() {
   </div>`;
 }
 function tickerHTML() {
-  const items = [...allNews().slice(0, 3).map(n => [n.titre, "/actualites/" + n.slug]), ...TICKER_MESSAGES];
+  const items = [...allNews().slice(0, 3).map(n => [n.titre, cheminNews(n)]), ...TICKER_MESSAGES];
   const one = items.map(([t, h]) => `<a href="${h}"${ext(h)}>${esc(t)}</a>`).join("");
   return one + one.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
 }
@@ -890,8 +895,18 @@ function blocFormations() {
   </div></section>`;
 }
 
+/* Articles sur l'entrepreneuriat en RDC : publiés depuis l'espace équipe (Actualités, catégorie « Entrepreneuriat ») */
+function pageArticles() {
+  const list = allNews().filter(estArticle);
+  return pageHead({ title: "Articles sur l'entrepreneuriat en RDC", crumbs: [["Articles"]],
+    lead: "Comprendre, créer et faire grandir une entreprise en République démocratique du Congo." }) + `
+  <section><div class="wrap">
+    ${list.length ? `<div class="news-grid">${list.map(newsCard).join("")}</div>`
+      : `<div class="empty"><b>Nos premiers articles sont en préparation.</b><p>Inscrivez-vous à la lettre d'information, en bas de page, pour être prévenu de leur parution.</p></div>`}
+  </div></section>`;
+}
 function pageNews() {
-  const list = allNews();
+  const list = allNews().filter(n => !estArticle(n));
   return pageHead({ eyebrow: "Actualités", title: "Nouvelles du terrain", crumbs: [["Actualités"]],
     lead: "Nos programmes, nos déploiements, nos formations et ce que nous apprenons en chemin." }) + `
   <section><div class="wrap">
@@ -911,8 +926,8 @@ function renderContent(blocks) {
 }
 function pageArticle(slug) {
   const n = allNews().find(x => x.slug === slug); if (!n) return notFound();
-  const url = CONFIG.site + "/actualites/" + n.slug;
-  return pageHead({ eyebrow: esc(n.categorie), title: esc(n.titre), crumbs: [["Actualités", "/actualites"], [esc(n.categorie)]],
+  const url = CONFIG.site + cheminNews(n);
+  return pageHead({ eyebrow: esc(n.categorie), title: esc(n.titre), crumbs: estArticle(n) ? [["Articles", "/articles"]] : [["Actualités", "/actualites"], [esc(n.categorie)]],
     extra: `<div class="meta-line on-deep"><span>${ICON.calendar}${fmtDate(n.date)}</span></div>` }) + `
   <section><div class="wrap narrow"><article class="article">
     <div class="prose"><p class="chapo">${esc(n.extrait)}</p>${renderContent(n.contenu)}</div>
@@ -1150,7 +1165,7 @@ function pageConditions() {
 }
 
 function notFound() {
-  return pageHead({ eyebrow: "Page introuvable", title: "Cette page n'existe pas, ou plus.", lead: "Le lien est peut-être ancien. Vous pouvez repartir de l'accueil ou nous écrire.",
+  return pageHead({ crumbs: [["Page introuvable"]], title: "Cette page n'existe pas, ou plus.", lead: "Le lien est peut-être ancien. Vous pouvez repartir de l'accueil ou nous écrire.",
     extra: `<div class="btn-row"><a class="btn btn-accent" href="/">Retour à l'accueil</a><a class="btn btn-glass" href="/contact">Nous contacter</a></div>` });
 }
 
@@ -1175,6 +1190,7 @@ const DESCR = {
   outils: "AKIBA et Akiba Suivi, le générateur de business plan, Ubora Hub, Ubora Académie, ASBL Manager et les outils en préparation : des outils numériques conçus pour la RDC.",
   conseil: "Projets pilotes et mise en œuvre de projets de développement économique pour les bailleurs, les ONG et les institutions en RDC : indicateurs fixés ensemble, résultats suivis en direct.",
   formations: "Formations d'Ubora en RDC : Académie en ligne (plus de 140 cours avec certificat), prise en main des outils, AVEC, entrepreneuriat et gestion coopérative.",
+  articles: "Articles d'Ubora sur l'entrepreneuriat en République démocratique du Congo : créer, gérer, financer et faire grandir une entreprise.",
   actualites: "Les actualités d'Ubora : programmes, déploiements, formations et nouvelles du terrain en RDC.",
   carrieres: "Offres d'emploi, de stage et de consultance chez Ubora, entreprise à caractère social qui intervient dans toute la RDC.",
   contact: "Contacter Ubora, entreprise à caractère social, par téléphone, WhatsApp ou e-mail. Une personne de l'équipe vous répond sous deux jours ouvrés.",
@@ -1198,9 +1214,9 @@ const SEO_POLES = {
   marche: ["Ubora Market : trouver des acheteurs pour les producteurs en RDC", "Le domaine marché d'Ubora, entreprise à caractère social : relier les coopératives, les PME et les entrepreneurs accompagnés à des acheteurs, et suivre chaque vente jusqu'au paiement."]
 };
 /* Titres complets pour la balise <title> ; TITRES reste court (fil d'Ariane, menus) */
-const SEO_TITRES = { approche: "Notre approche : la méthode Ubora et nos services aux bailleurs et aux ONG", solutions: "Nos solutions : sept domaines et leurs applications · Ubora", equipe: "Notre équipe et nos carrières · Ubora, entreprise sociale", ong: "UBORA, association à vocation d'ONG de développement en RDC", soutenir: "Soutenir Ubora : une entreprise à objectif social en RDC", "a-propos": "À propos d'Ubora, entreprise sociale en RDC", approche: "Notre approche : la méthode Ubora en six temps", outils: "Outils numériques pour les AVEC, les PME et les organisations · Ubora", conseil: "Projets pilotes, mise en œuvre et conseil en RDC · Ubora", formations: "Formations AVEC, entrepreneuriat et coopératives · Ubora", actualites: "Actualités d'Ubora : nouvelles du terrain en RDC", realisations: "Nos réalisations en RDC · Ubora, entreprise sociale", equipe: "Notre équipe · Ubora, entreprise sociale en RDC", carrieres: "Carrières : rejoindre Ubora, entreprise sociale en RDC", contact: "Contacter Ubora, entreprise sociale en RDC", mentions: "Mentions légales · Ubora, entreprise sociale", poles: "Nos domaines : AVEC, PME, coopératives, financement, marché, environnement, formation · Ubora", confidentialite: "Confidentialité et cookies · Ubora, entreprise sociale", conditions: "Conditions d'utilisation · Ubora, entreprise sociale" };
+const SEO_TITRES = { approche: "Notre approche : la méthode Ubora et nos services aux bailleurs et aux ONG", solutions: "Nos solutions : sept domaines et leurs applications · Ubora", equipe: "Notre équipe et nos carrières · Ubora, entreprise sociale", ong: "UBORA, association à vocation d'ONG de développement en RDC", soutenir: "Soutenir Ubora : une entreprise à objectif social en RDC", "a-propos": "À propos d'Ubora, entreprise sociale en RDC", approche: "Notre approche : la méthode Ubora en six temps", outils: "Outils numériques pour les AVEC, les PME et les organisations · Ubora", conseil: "Projets pilotes, mise en œuvre et conseil en RDC · Ubora", formations: "Formations AVEC, entrepreneuriat et coopératives · Ubora", actualites: "Actualités d'Ubora : nouvelles du terrain en RDC", articles: "Articles sur l'entrepreneuriat en RDC · Ubora", realisations: "Nos réalisations en RDC · Ubora, entreprise sociale", equipe: "Notre équipe · Ubora, entreprise sociale en RDC", carrieres: "Carrières : rejoindre Ubora, entreprise sociale en RDC", contact: "Contacter Ubora, entreprise sociale en RDC", mentions: "Mentions légales · Ubora, entreprise sociale", poles: "Nos domaines : AVEC, PME, coopératives, financement, marché, environnement, formation · Ubora", confidentialite: "Confidentialité et cookies · Ubora, entreprise sociale", conditions: "Conditions d'utilisation · Ubora, entreprise sociale" };
 const ROBOTS = "index, follow, max-image-preview:large";
-const TITRES = { approche: "Notre approche", solutions: "Nos solutions", equipe: "Notre équipe", ong: "L'association UBORA", soutenir: "Soutenir nos actions", "": "Ubora : entreprise sociale en RDC (AVEC, PME, coopératives)", "a-propos": "À propos", approche: "Notre approche", outils: "Nos solutions", conseil: "Projets et conseil", formations: "Formations", actualites: "Actualités", carrieres: "Carrières", contact: "Contact", mentions: "Mentions légales", poles: "Nos domaines", confidentialite: "Confidentialité", conditions: "Conditions d'utilisation", admin: "Espace équipe", equipe: "Notre équipe", realisations: "Nos réalisations" };
+const TITRES = { approche: "Notre approche", solutions: "Nos solutions", equipe: "Notre équipe", ong: "L'association UBORA", soutenir: "Soutenir nos actions", "": "Ubora : entreprise sociale en RDC (AVEC, PME, coopératives)", "a-propos": "À propos", approche: "Notre approche", outils: "Nos solutions", conseil: "Projets et conseil", formations: "Formations", actualites: "Actualités", articles: "Articles", carrieres: "Carrières", contact: "Contact", mentions: "Mentions légales", poles: "Nos domaines", confidentialite: "Confidentialité", conditions: "Conditions d'utilisation", admin: "Espace équipe", equipe: "Notre équipe", realisations: "Nos réalisations" };
 
 /* Construit une page à partir d'une adresse. */
 function resolve(pathname, search, host) {
@@ -1231,7 +1247,7 @@ function resolveFR(pathname, search, host) {
 
   let html, title, desc, canon = "/" + path;
   const P = pole(base);
-  if (sub && !["actualites", "carrieres", "outils"].includes(base)) { html = notFound(); title = "Page introuvable"; }
+  if (sub && !["actualites", "articles", "carrieres", "outils"].includes(base)) { html = notFound(); title = "Page introuvable"; }
   else if (P) { html = pagePole(base); [title, desc] = SEO_POLES[P.id] || [P.nom, P.lead]; canon = P.chemin; }
   else switch (base) {
     case "": html = pageHome(); break;
@@ -1243,9 +1259,14 @@ function resolveFR(pathname, search, host) {
       else html = pageOutils();
       break;
     }
-    case "actualites": {
-      if (sub) { const n = allNews().find(x => x.slug === sub); html = pageArticle(sub); if (n) { title = n.titre; desc = n.extrait; } else title = "Page introuvable"; }
-      else html = pageNews();
+    case "actualites":
+    case "articles": {
+      if (sub) {
+        const n = allNews().find(x => x.slug === sub);
+        if (n && cheminNews(n) !== "/" + path) return { redirect: cheminNews(n) };
+        html = pageArticle(sub); if (n) { title = n.titre; desc = n.extrait; } else title = "Page introuvable";
+      }
+      else html = base === "articles" ? pageArticles() : pageNews();
       break;
     }
     case "realisations": html = pageRealisations(params); break;
@@ -1266,7 +1287,7 @@ function resolveFR(pathname, search, host) {
   desc = desc || DESCR[base] || DESCR[""];
   const found = !html.includes("Page introuvable");
   /* une rubrique encore vide n'est pas proposée aux moteurs de recherche */
-  const vide = (base === "actualites" && !sub && !allNews().length) || false;
+  const vide = !sub && ((base === "actualites" && !allNews().some(n => !estArticle(n))) || (base === "articles" && !allNews().some(estArticle)));
   const robots = base === "admin" || !found ? "noindex" : vide ? "noindex, follow" : ROBOTS;
   return { html, title: base === "" ? TITRES[""] : /Ubora/.test(title) ? title : title + " · Ubora", court, desc, canon: canon === "/" ? "/" : canon, base, sub, found, robots };
 }
@@ -1336,7 +1357,7 @@ function boot() {
     /* l'espace équipe a sa propre adresse */
     if (r.base === "admin" && sd !== "admin" && /(^|\.)uborardc\.com$/.test(location.hostname)) { location.replace("https://admin.uborardc.com/"); return; }
     /* article publié depuis le dernier pré-rendu : on attend la base avant de conclure « introuvable » */
-    if (!r.found && r.base === "actualites" && r.sub && !baseConsultee) { premier = false; app.innerHTML = T('<div class="wrap"><div class="empty" style="margin-block:80px">Chargement de l\'article…</div></div>'); return; }
+    if (!r.found && ["actualites", "articles"].includes(r.base) && r.sub && !baseConsultee) { premier = false; app.innerHTML = T('<div class="wrap"><div class="empty" style="margin-block:80px">Chargement de l\'article…</div></div>'); return; }
     stopNet(); stopDiapo(); stopGlobe();
     compter(r);
     const garder = premier && !keep && app.dataset.pre === CONFIG.site + r.canon && !location.search && !["formations", "carrieres"].includes(r.base);
@@ -1833,11 +1854,11 @@ function boot() {
   const relire = () => UboraDB.load().catch(() => {}).then(() => {
     baseConsultee = true;
     const ici = resolve(location.pathname, location.search, location.hostname);
-    if (ici.base === "actualites" && ici.sub) { route({ keep: true }); return; }
+    if (["actualites", "articles"].includes(ici.base) && ici.sub) { route({ keep: true }); return; }
     if (empreinte() === avant) return;
     const tk = $("#tickerMove"); if (tk) tk.innerHTML = T(tickerHTML());
     const r = resolve(location.pathname, location.search, location.hostname);
-    if (["", "actualites", "a-propos", "realisations"].includes(r.base) || pole(r.base)) route({ keep: true });
+    if (["", "actualites", "articles", "a-propos", "realisations"].includes(r.base) || pole(r.base)) route({ keep: true });
   });
   const plusTard = () => setTimeout(relire, 1200);
   if (document.readyState === "complete") plusTard(); else addEventListener("load", plusTard, { once: true });

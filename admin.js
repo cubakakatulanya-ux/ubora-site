@@ -6,7 +6,7 @@
    ========================================================================== */
 
 const ONGLETS = [
-  ["tableau", "Tableau de bord"], ["visites", "Visites"], ["messages", "Messages"], ["actualites", "Actualités"],
+  ["tableau", "Tableau de bord"], ["visites", "Visites"], ["messages", "Messages"], ["actualites", "Actualités et articles"],
   ["formations", "Formations"], ["offres", "Offres d'emploi"], ["realisations", "Réalisations"], ["equipe", "Équipe"], ["abonnes", "Abonnés"], ["questions", "Questions"]
 ];
 const SINGULIER = { actualites: "une actualité", formations: "une formation", offres: "une offre", equipe: "un membre de l'équipe", realisations: "une réalisation" };
@@ -335,7 +335,7 @@ async function preparerImage(file, max = 1200) {
 }
 function renderForm(kind, row) {
   const el = $("#adForm"), r = row || {};
-  const cats = ["Terrain", "Programme", "Coopératives", "Événement", "Partenariat", "Formation", "Recrutement"];
+  const cats = ["Entrepreneuriat", "Terrain", "Programme", "Coopératives", "Événement", "Partenariat", "Formation", "Recrutement"];
   const cibles = [["", "Général"], ...POLES.map(p => [p.id, p.nom])];
   let body = "";
   if (kind === "actualites") body = `

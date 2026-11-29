@@ -48,7 +48,7 @@ const UboraChat = (() => {
     DATA.equipe.forEach(m => push(m.nom, `${m.fonction}. ${m.bio || ""}`, "/equipe", "equipe membre"));
     push("Nos réalisations", "Les programmes que nous avons menés, avec leur contexte, nos actions et les résultats obtenus.", "/realisations", "realisations projets references experience resultats deja fait");
     DATA.realisations.forEach(r => push(r.titre, `${r.resume || ""} ${r.lieu ? "Lieu : " + r.lieu + "." : ""}`, "/realisations", "realisation projet reference"));
-    DATA.actualites.slice(0, 5).forEach(n => push(n.titre, n.extrait, "/actualites/" + n.slug, "actualite nouvelle article"));
+    DATA.actualites.slice(0, 5).forEach(n => push(n.titre, n.extrait, cheminNews(n), "actualite nouvelle article"));
     return K;
   }
   let KB = null;

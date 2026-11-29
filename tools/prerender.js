@@ -25,7 +25,7 @@ write("i18n.js", read("tools/i18n-moteur.js") + "\nconst EN_I18N = " + JSON.stri
 const ctx = { window: { UBORA_PRERENDER: true }, console, URLSearchParams, Date, Intl, Math, JSON };
 vm.createContext(ctx);
 const S = vm.runInContext(["i18n.js", "data.js", "db.js", "admin.js", "app.js"].map(read).join("\n;\n") +
-  "\n;({ HERO, traduire, DATA_ONG: ONG, SEO_POLES, resolve, typoHTML, menuHTML, footerHTML, tickerHTML, allNews, esc, DATA, POLES, OUTILS, CONFIG, SUPABASE, UboraDB, TITRES })", ctx);
+  "\n;({ HERO, traduire, cheminNews, TITRES, DATA_ONG: ONG, SEO_POLES, resolve, typoHTML, menuHTML, footerHTML, tickerHTML, allNews, esc, DATA, POLES, OUTILS, CONFIG, SUPABASE, UboraDB, TITRES })", ctx);
 
 async function chargerBase() {
   /* la clé publique n'est plus dans data.js : on la prend dans le Worker (ou dans la variable SUPABASE_ANON) */
@@ -87,8 +87,8 @@ function donneesStructurees(chemin, r) {
   const miettes = { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Accueil", item: "https://uborardc.com/" }] };
   const graph = [miettes];
   const parts = chemin.split("/").filter(Boolean);
-  if (parts[0] === "actualites" && parts[1]) {
-    miettes.itemListElement.push({ "@type": "ListItem", position: 2, name: "Actualités", item: "https://uborardc.com/actualites" }, { "@type": "ListItem", position: 3, name: texte(r.title.replace(/ · Ubora$/, "")), item: url });
+  if (["actualites", "articles"].includes(parts[0]) && parts[1]) {
+    miettes.itemListElement.push({ "@type": "ListItem", position: 2, name: S.TITRES[parts[0]], item: "https://uborardc.com/" + parts[0] }, { "@type": "ListItem", position: 3, name: texte(r.title.replace(/ · Ubora$/, "")), item: url });
     const n = S.allNews().find(x => x.slug === parts[1]);
     if (n) graph.push({ "@type": "NewsArticle", headline: n.titre, description: n.extrait, datePublished: n.date, inLanguage: "fr", mainEntityOfPage: url, image: "https://uborardc.com/partage.jpg", author: { "@id": ORG["@id"] }, publisher: { "@id": ORG["@id"] } });
   } else if (parts[0] === "outils" && parts[1]) {
@@ -116,22 +116,23 @@ async function main() {
   const shell = read("tools/shell.html");
   const menu = S.menuHTML(), footer = S.footerHTML(), ticker = S.tickerHTML();
 
-  const chemins = ["/", ...S.POLES.map(p => p.chemin), "/a-propos", "/approche", "/solutions", "/equipe", "/actualites", "/realisations", "/contact", "/ong", "/mentions", "/confidentialite", "/conditions",
+  const chemins = ["/", ...S.POLES.map(p => p.chemin), "/a-propos", "/approche", "/solutions", "/equipe", "/articles", "/actualites", "/realisations", "/contact", "/ong", "/mentions", "/confidentialite", "/conditions",
     ...S.OUTILS.filter(o => o.fiche).map(o => "/outils/" + o.id),
-    ...S.allNews().map(n => "/actualites/" + n.slug)];
+    ...S.allNews().map(S.cheminNews)];
   const pages = [];
 
   const donnees = `<script type="application/json" id="ubora-donnees">${JSON.stringify({ actualites: S.DATA.actualites, formations: S.DATA.formations, offres: S.DATA.offres, equipe: S.DATA.equipe, realisations: S.DATA.realisations }).replace(/</g, String.fromCharCode(92) + "u003c")}</script>`;
 
   /* les articles retirés de la base ne doivent plus répondre : on efface les anciens fichiers */
-  if (fs.existsSync(path.join(ROOT, "actualites"))) {
-    const garder = new Set(S.allNews().map(n => n.slug + ".html"));
-    for (const f of fs.readdirSync(path.join(ROOT, "actualites"))) if (f.endsWith(".html") && !garder.has(f)) fs.unlinkSync(path.join(ROOT, "actualites", f));
+  for (const rub of ["actualites", "articles"]) if (fs.existsSync(path.join(ROOT, rub))) {
+    const garder = new Set(S.allNews().map(n => S.cheminNews(n) + ".html"));
+    for (const f of fs.readdirSync(path.join(ROOT, rub))) if (f.endsWith(".html") && !garder.has("/" + rub + "/" + f)) fs.unlinkSync(path.join(ROOT, rub, f));
   }
 
   const manquants = new Set();
   const enChemin = c => c === "/" ? "/en" : "/en" + c;
-  const aVersionEN = c => !c.startsWith("/actualites/");
+  const unArticle = c => c.startsWith("/actualites/") || c.startsWith("/articles/");
+  const aVersionEN = c => !unArticle(c);
   const shellEN = S.traduire(shell, manquants);
   const menuEN = S.traduire(menu, manquants), footerEN = S.traduire(footer, manquants), tickerEN = S.traduire(ticker, manquants);
   const pagesEN = [];
@@ -179,7 +180,7 @@ async function main() {
       .replace(/{{DESC}}/g, attr(fine(texte(r.desc))))
       .replace(/{{CANON}}/g, canon)
       .replace("{{ROBOTS}}", robots)
-      .replace("{{OGTYPE}}", chemin.startsWith("/actualites/") ? "article" : "website")
+      .replace("{{OGTYPE}}", unArticle(chemin) ? "article" : "website")
       .replace("{{JSONLD}}", donneesStructurees(chemin, r))
       .replace("{{DONNEES}}", () => donnees)
       .replace(/{{VERSION}}/g, version)
@@ -223,9 +224,9 @@ async function main() {
   fs.writeFileSync(fichierDates, JSON.stringify(dates, null, 1) + "\n");
 
   /* Plan du site */
-  const prio = c => c === "/" ? "1.0" : S.POLES.some(p => p.chemin === c) ? "0.9" : c === "/realisations" || c.startsWith("/outils/") ? "0.8" : c.startsWith("/actualites/") ? "0.6" : "0.7";
+  const prio = c => c === "/" ? "1.0" : S.POLES.some(p => p.chemin === c) ? "0.9" : c === "/realisations" || c.startsWith("/outils/") ? "0.8" : unArticle(c) ? "0.6" : "0.7";
   /* seule la date des articles est connue avec certitude ; les autres pages n'en indiquent pas */
-  const modif = c => { const n = S.allNews().find(x => "/actualites/" + x.slug === c); return `<lastmod>${n ? n.date : dates[c].date}</lastmod>`; };
+  const modif = c => { const n = S.allNews().find(x => S.cheminNews(x) === c); return `<lastmod>${n ? n.date : dates[c].date}</lastmod>`; };
   const versions = c => pagesEN.includes(c) ? `<xhtml:link rel="alternate" hreflang="fr" href="${S.CONFIG.site}${c === "/" ? "/" : c}"/><xhtml:link rel="alternate" hreflang="en" href="${S.CONFIG.site}${enChemin(c)}"/>` : "";
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
