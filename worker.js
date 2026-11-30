@@ -40,6 +40,9 @@ const ENTETES = {
   "X-Permitted-Cross-Domain-Policies": "none"
 };
 
+/* essai du 30 novembre 2026 : une seule page, avant de généraliser */
+const SANS_SCRIPT_TIERS = chemin => chemin === "/conditions";
+
 const renvoi = (adresse, code = 301) => Response.redirect(adresse, code);
 
 /* Compteur de visites : le site signale chaque page vue à /_v, le Worker ajoute le pays et le type
@@ -293,5 +296,18 @@ async function servir(request, env, ctx) {
     /* fichiers versionnés (?v=…) : leur adresse change à chaque mise à jour, on peut les garder un an */
     if (reponse.ok && /\.(css|js)$/.test(chemin) && url.searchParams.has("v")) r.headers.set("Cache-Control", "public, max-age=31536000, immutable");
     else if (reponse.ok && (/^\/(favicon|icon-|apple-touch-icon)/.test(chemin) || chemin === "/partage.jpg")) r.headers.set("Cache-Control", "public, max-age=604800");
+    /* Pages : « no-transform » interdit à Cloudflare d'y ajouter son script de mesure (Web Analytics). Cet en-tête coupe aussi
+       la compression de Cloudflare : le Worker annonce donc lui-même l'encodage, et l'exécution du Worker compresse. */
+    if (SANS_SCRIPT_TIERS(chemin) && r.body && (r.headers.get("Content-Type") || "").startsWith("text/html")) {
+      r.headers.set("Cache-Control", (r.headers.get("Cache-Control") || "public, max-age=0, must-revalidate") + ", no-transform");
+      const accepte = (request.cf && request.cf.clientAcceptEncoding) || request.headers.get("Accept-Encoding") || "";
+      const encodage = accepte.includes("br") ? "br" : accepte.includes("gzip") ? "gzip" : "";
+      r.headers.append("Vary", "Accept-Encoding");
+      if (encodage && request.method === "GET") {
+        const h = new Headers(r.headers);
+        h.set("Content-Encoding", encodage); h.delete("Content-Length");
+        r = new Response(r.body, { status: r.status, headers: h, encodeBody: "automatic" });
+      }
+    }
     return r;
 }
