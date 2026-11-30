@@ -664,7 +664,7 @@ const CONSEIL = [
 /* ---------- L'association UBORA (page /ong et ong.uborardc.com), d'après ses statuts du 1er novembre 2025 ---------- */
 const ONG = {
   statut: "Association sans but lucratif à vocation d'ONG de développement, régie par la loi n° 004/2001 du 20 juillet 2001.",
-  creation: "Statuts adoptés le 1er novembre 2025 à Lubumbashi, en assemblée générale constitutive, par sept membres fondateurs. Démarches de reconnaissance engagées (personnalité juridique, qualité d'ONG).",
+  creation: "Statuts adoptés le 1er novembre 2025 à Lubumbashi, en assemblée générale constitutive, par sept membres fondateurs. Statuts et règlement d'ordre intérieur authentifiés par le Ministère de la Justice et Garde des Sceaux le 20 novembre 2026.",
   vision: "Des communautés congolaises autonomes, résilientes et capables de participer durablement au développement économique et social.",
   mission: "Contribuer au développement des communautés, notamment des femmes, des jeunes et des populations vulnérables, par l'entrepreneuriat inclusif, l'épargne communautaire, la formation, l'innovation adaptée, l'accès aux marchés, l'agriculture durable et la gestion responsable des ressources.",
   valeurs: ["Excellence", "Intégrité", "Inclusion et équité", "Redevabilité", "Participation", "Durabilité"],
