@@ -337,7 +337,7 @@ function menuHTML() {
     <li><a href="/approche" data-r="approche">Notre approche</a></li>
     <li class="has-dd"><button class="dd-btn" type="button" data-r="solutions" aria-expanded="false">Nos solutions ${ICON.chev}</button>
       <div class="dd dd-mega"><div class="dd-col dd-poles"><h5>Nos domaines</h5><div class="dd-grille">${POLES.map(domaine).join("")}</div></div>
-        <div class="dd-col dd-outils"><h5>Applications en ligne</h5>${enLigne.map(appli).join("")}</div>
+        <div class="dd-col dd-outils"><h5>Applications en ligne</h5>${enLigne.filter(o => !pole(o.id)).map(appli).join("")}</div>
         <div class="dd-pied"><a href="/solutions" class="dd-more">Vue d'ensemble des solutions ${ICON.arrow}</a></div></div></li>
     <li><a href="/realisations" data-r="realisations">Nos réalisations</a></li>
     <li><a href="/articles" data-r="articles">Articles</a></li>
