@@ -343,7 +343,7 @@ function renderForm(kind, row) {
     ${champ("Catégorie", `<select id="f-cat">${cats.map(c => `<option${c === r.categorie ? " selected" : ""}>${c}</option>`).join("")}</select>`)}
     ${champ("Date", `<input id="f-date" type="date" value="${r.date || todayISO()}" required>`)}
     ${champ("Chapeau (deux ou trois phrases)", `<textarea id="f-extrait" rows="3" required maxlength="400">${esc(r.extrait || "")}</textarea>`, true)}
-    ${champ("Texte : un paragraphe par ligne, ### devant un intertitre, - devant un élément de liste", `<textarea id="f-contenu" rows="10" required>${esc((r.contenu || []).join("\n"))}</textarea>`, true)}`;
+    ${champ("Texte : un paragraphe par ligne. ## grand intertitre, ### intertitre, - liste, [ ] case à cocher, !img /img/… | description | légende, > Titre | encadré, -> texte | adresse (bouton), ~ petite note, **gras**, *italique*", `<textarea id="f-contenu" rows="10" required>${esc((r.contenu || []).join("\n"))}</textarea>`, true)}`;
   if (kind === "formations") body = `
     ${champ("Titre", `<input id="f-titre" value="${esc(r.titre || "")}" required maxlength="160">`, true)}
     ${champ("Domaine", `<select id="f-outil">${cibles.map(([v, l]) => `<option value="${v}"${v === (r.outil || "") ? " selected" : ""}>${l}</option>`).join("")}</select>`)}

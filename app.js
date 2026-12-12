@@ -289,7 +289,8 @@ function finalCta() {
 function cover(n) {
   const C = { "Terrain": ["#1F7A34", "#6FB33F"], "Programme": ["#0F3170", "#2F5FB0"], "Coopératives": ["#3E7F2A", "#9BC53D"], "Événement": ["#8C4A1F", "#C9793F"], "Partenariat": ["#273B5E", "#4F6A93"], "Formation": ["#0E5A6B", "#2E9CA8"], "Recrutement": ["#4A2F7A", "#7E5BC2"], "Entrepreneuriat": ["#14234B", "#1B7F4E"] };
   const [a, b] = C[n.categorie] || ["#0F3170", "#23843A"];
-  return `<div class="cover" style="background:linear-gradient(135deg,${a},${b})"><span class="cat">${esc(n.categorie)}</span></div>`;
+  const im = premiereImage(n), photoCouv = im ? imgArticle(im[0], "", ' class="cover-img"') : "";
+  return `<div class="cover${photoCouv ? " cover-photo" : ""}" style="background:linear-gradient(135deg,${a},${b})">${photoCouv}<span class="cat">${esc(n.categorie)}</span></div>`;
 }
 /* Les publications de la catégorie « Entrepreneuriat » ont leur propre rubrique, /articles ; les autres sont des actualités. */
 const CAT_ARTICLES = "Entrepreneuriat";
@@ -412,12 +413,6 @@ function pageHome() {
       <h1>Épargner. Entreprendre. <span class="serif">Vendre.</span></h1>
       <p class="r-chapeau">Formation, mise en œuvre de projets et logiciels pour l'épargne, l'entrepreneuriat et les coopératives. Les organisations paient le prix du service ; les groupes et les petits entrepreneurs, un tarif solidaire.</p>
       <div class="btn-row"><a class="btn btn-accent" href="#solutions" data-scroll="solutions">Nos solutions ${ICON.arrow}</a><a class="btn btn-glass" href="/contact?sujet=${encodeURIComponent("Demande de devis")}">Demander un devis</a></div>
-      <form class="r-demander" data-demander aria-label="Poser une question à l'assistant Ubora">
-        <span class="ic" aria-hidden="true">${ICON.spark}</span>
-        <input name="q" maxlength="300" autocomplete="off" placeholder="Posez votre question sur Ubora…" aria-label="Votre question à l'assistant Ubora">
-        <button class="btn btn-sm" type="submit">Demander</button>
-      </form>
-      <p class="r-demander-note">L'assistant répond à partir des informations de ce site.</p>
     </div>
   </section>
 
@@ -926,14 +921,46 @@ function pageNews() {
       : `<div class="empty"><b>Nos premières actualités arrivent bientôt.</b><p>Inscrivez-vous à la lettre d'information, en bas de page, pour les recevoir.</p></div>`}
   </div></section>`;
 }
+/* Texte d'une publication : une ligne par bloc.
+   « ## » grand intertitre, « ### » intertitre, « - » élément de liste, « [ ] » case à cocher (défi),
+   « !img chemin | description | légende » photo (chemin du site, /img/…), « > Titre | texte » encadré (consigne),
+   « -> texte | adresse » lien d'action, « ~ » petite note ; **gras** et *italique* dans le texte. */
+const texteRiche = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+const imgArticle = (chemin, alt, extra = "") => {
+  if (!/^\/img\/[\w\/.-]+\.(webp|jpe?g|png)$/.test(chemin)) return "";
+  const petite = chemin.replace(/\.webp$/, "-480.webp");
+  const srcset = chemin.endsWith(".webp") && chemin.startsWith("/img/articles/") ? ` srcset="${petite} 480w, ${chemin} 960w" sizes="(max-width: 760px) 100vw, 720px"` : "";
+  return `<img src="${chemin}"${srcset} alt="${esc(alt)}" width="960" height="540" loading="lazy" decoding="async"${extra}>`;
+};
+const premiereImage = n => { const b = (n.contenu || []).find(x => x.startsWith("!img ")); return b ? b.slice(5).split("|").map(s => s.trim()) : null; };
 function renderContent(blocks) {
-  let html = "", inList = false;
+  let html = "", liste = "";
+  const fermer = () => { if (liste) { html += "</ul>"; liste = ""; } };
   for (const b of blocks || []) {
-    if (b.startsWith("- ")) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${esc(b.slice(2))}</li>`; continue; }
-    if (inList) { html += "</ul>"; inList = false; }
-    html += b.startsWith("### ") ? `<h3>${esc(b.slice(4))}</h3>` : `<p>${esc(b)}</p>`;
+    if (b.startsWith("- ") || b.startsWith("[ ] ")) {
+      const type = b.startsWith("- ") ? "puces" : "defi";
+      if (liste !== type) { fermer(); html += type === "defi" ? '<ul class="defi">' : "<ul>"; liste = type; }
+      html += type === "defi" ? `<li><label><input type="checkbox"> <span>${texteRiche(b.slice(4))}</span></label></li>` : `<li>${texteRiche(b.slice(2))}</li>`;
+      continue;
+    }
+    fermer();
+    if (b.startsWith("### ")) html += `<h3>${texteRiche(b.slice(4))}</h3>`;
+    else if (b.startsWith("## ")) html += `<h2>${texteRiche(b.slice(3))}</h2>`;
+    else if (b.startsWith("!img ")) {
+      const [chemin, alt = "", legende = ""] = b.slice(5).split("|").map(s => s.trim());
+      const im = imgArticle(chemin, alt);
+      if (im) html += `<figure class="art-photo">${im}${legende ? `<figcaption>${texteRiche(legende)}</figcaption>` : ""}</figure>`;
+    } else if (b.startsWith("> ")) {
+      const i = b.indexOf("|"), titre = i > 0 ? b.slice(2, i).trim() : "", corps = i > 0 ? b.slice(i + 1).trim() : b.slice(2);
+      html += `<aside class="consigne">${titre ? `<b>${texteRiche(titre)}</b>` : ""}<p>${texteRiche(corps)}</p></aside>`;
+    } else if (b.startsWith("-> ")) {
+      const [texte, url = ""] = b.slice(3).split("|").map(s => s.trim());
+      if (/^(https:\/\/|\/)/.test(url)) html += `<p class="art-action"><a class="btn btn-accent" href="${esc(url)}"${url.startsWith("https:") ? ' target="_blank" rel="noopener"' : ""}>${esc(texte)} ${ICON.arrow}</a></p>`;
+    } else if (b.startsWith("~ ")) html += `<p class="art-note">${texteRiche(b.slice(2))}</p>`;
+    else html += `<p>${texteRiche(b)}</p>`;
   }
-  return html + (inList ? "</ul>" : "");
+  fermer();
+  return html;
 }
 function pageArticle(slug) {
   const n = allNews().find(x => x.slug === slug); if (!n) return notFound();
@@ -1388,7 +1415,7 @@ function boot() {
       if (a.tagName === "A") on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
     if (!keep) { $("#menu").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false"); document.body.classList.remove("menu-open"); fermerDD(); }
-    if (r.base === "") { startNet(); startDiapo(); startGlobe(); bindDemander(); }
+    if (r.base === "") { startNet(); startDiapo(); startGlobe(); }
     if (r.base === "contact") bindContact();
     if (r.base === "confidentialite") bindPrefs();
     if (r.base === "admin" && typeof bindAdmin === "function") bindAdmin();
@@ -1649,18 +1676,6 @@ function boot() {
     $$("[data-compte]", app).forEach(el => ioCompte.observe(el));
   }
 
-  /* Question directe à l'assistant depuis la bannière de l'accueil */
-  function bindDemander() {
-    $$("[data-demander]", app).forEach(f => f.addEventListener("submit", e => {
-      e.preventDefault();
-      const champ = f.querySelector("input"), q = champ.value.trim();
-      if (!q) return champ.focus();
-      if (typeof UboraChat === "undefined") { nav("/contact"); return; }
-      if ($("#chatBox")?.hidden !== false) UboraChat.toggle();
-      UboraChat.send(q);
-      champ.value = "";
-    }));
-  }
 
   /* Globe 3D de l'accueil : des points répartis sur une sphère (Afrique, Madagascar, RDC en vert vif),
      projection orthographique, Lubumbashi signalé. Il tourne seul lentement, se fait glisser à la souris ou au doigt,
