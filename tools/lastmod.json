@@ -1,6 +1,6 @@
 {
  "/": {
-  "empreinte": "aaeedbd0cf6d",
+  "empreinte": "100dd18cce17",
   "date": "2026-12-12"
  },
  "/avec": {
@@ -86,5 +86,13 @@
  "/realisations": {
   "empreinte": "f5b239d5470c",
   "date": "2026-11-29"
+ },
+ "/articles": {
+  "empreinte": "7104b2949aeb",
+  "date": "2026-12-12"
+ },
+ "/articles/entreprendre-avec-l-ia-episode-01": {
+  "empreinte": "745824846088",
+  "date": "2026-12-12"
  }
 }

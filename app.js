@@ -403,7 +403,7 @@ const ENGAGEMENTS = [
   ["Les dons à part", "L'entreprise vit de ses prestations. Les dons et subventions vont à l'association UBORA, entité distincte."]
 ];
 function pageHome() {
-  const news = allNews().slice(0, 3);
+  const news = allNews().filter(n => !estArticle(n)).slice(0, 3), articles = allNews().filter(estArticle).slice(0, 3);
   const enLigne = OUTILS.filter(o => o.statut === "en-ligne").length;
   return `
   <section class="r-hero r-hero-plein">
@@ -494,6 +494,11 @@ function pageHome() {
   ${news.length ? `<section class="band"><div class="wrap">
     ${secHead("Actualités", "Nouvelles du terrain", "", `<a class="btn btn-ghost" href="/actualites">Toutes les actualités ${ICON.arrow}</a>`)}
     <div class="news-grid">${news.map(newsCard).join("")}</div>
+  </div></section>` : ""}
+
+  ${articles.length ? `<section class="band"><div class="wrap">
+    ${secHead("Articles", "Entreprendre en RDC", "", `<a class="btn btn-ghost" href="/articles">Tous les articles ${ICON.arrow}</a>`)}
+    <div class="news-grid">${articles.map(newsCard).join("")}</div>
   </div></section>` : ""}`;
 }
 function pageAbout() {
@@ -907,7 +912,7 @@ function pageArticles() {
   return pageHead({ title: "Articles sur l'entrepreneuriat en RDC", crumbs: [["Articles"]],
     lead: "Comprendre, créer et faire grandir une entreprise en République démocratique du Congo." }) + `
   <section><div class="wrap">
-    ${list.length ? `<div class="news-grid">${list.map(newsCard).join("")}</div>`
+    ${list.length ? `<h2 class="liste-titre">Derniers articles</h2><div class="news-grid">${list.map(newsCard).join("")}</div>`
       : `<div class="empty"><b>Nos premiers articles sont en préparation.</b><p>Inscrivez-vous à la lettre d'information, en bas de page, pour être prévenu de leur parution.</p></div>`}
   </div></section>`;
 }
@@ -917,7 +922,7 @@ function pageNews() {
     lead: "Nos programmes, nos déploiements, nos formations et ce que nous apprenons en chemin." }) + `
   <section><div class="wrap">
     ${(() => { const cats = [...new Set(list.map(n => n.categorie))]; return cats.length > 1 ? filtres("Filtrer par catégorie", cats.map(c => [cle(c), c])) : ""; })()}
-    ${list.length ? `<div class="news-grid">${list.map(newsCard).join("")}</div>`
+    ${list.length ? `<h2 class="liste-titre">Dernières actualités</h2><div class="news-grid">${list.map(newsCard).join("")}</div>`
       : `<div class="empty"><b>Nos premières actualités arrivent bientôt.</b><p>Inscrivez-vous à la lettre d'information, en bas de page, pour les recevoir.</p></div>`}
   </div></section>`;
 }

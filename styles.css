@@ -3359,3 +3359,4 @@ main .page-head .lead { color: #E3EAF4; }
 .cover.cover-photo { position: relative; overflow: hidden; }
 .cover .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover.cover-photo .cat { position: relative; z-index: 1; }
+.liste-titre { margin: 0 0 18px; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
