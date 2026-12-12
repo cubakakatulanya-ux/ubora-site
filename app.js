@@ -1274,7 +1274,8 @@ function resolve(pathname, search, host) {
   return { ...r, html, title: traduire(r.title), court: traduire(r.court), desc: traduire(r.desc), canon: r.canon === "/" ? "/en" : "/en" + r.canon };
 }
 /* adresse de la même page dans l'autre langue */
-const autreLangue = p => /^\/en(\/|$)/.test(p) ? (p.slice(3) || "/") : p === "/" ? "/en" : "/en" + p;
+/* un article ou une actualité n’existe qu’en français : le bouton EN mène à la liste anglaise de sa rubrique */
+const autreLangue = p => /^\/en(\/|$)/.test(p) ? (p.slice(3) || "/") : p === "/" ? "/en" : /^\/(articles|actualites)\/./.test(p) ? "/en/" + p.split("/")[1] : "/en" + p;
 function resolveFR(pathname, search, host) {
   const path = decodeURIComponent(pathname || "/").replace(/^\/+|\/+$/g, "");
   const params = new URLSearchParams(search || "");
@@ -1413,7 +1414,7 @@ function boot() {
     setMeta('link[rel="canonical"]', "href", CONFIG.site + r.canon);
     setMeta('meta[property="og:url"]', "content", CONFIG.site + r.canon);
     setMeta('meta[name="robots"]', "content", r.robots);
-    const lg = $("#langBtn"); if (lg) lg.href = autreLangue(location.pathname) + location.hash;
+    const lg = $("#langBtn"); if (lg) { const cible = autreLangue(location.pathname); lg.href = cible + (/^\/en\/(articles|actualites)$/.test(cible) ? "" : location.hash); }
     $$("#menu [data-r]").forEach(a => {
       const on = a.dataset.r === r.base || (a.dataset.r === "solutions" && (!!pole(r.base) || r.base === "outils")) || (a.dataset.r === "a-propos" && ["ong", "actualites"].includes(r.base));
       a.classList.toggle("current", on);

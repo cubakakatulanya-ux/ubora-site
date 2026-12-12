@@ -141,7 +141,7 @@ async function main() {
   const langue = (html, fr, c) => html
     .replace("{{ALTERNATES}}", alternates(c))
     .replace("{{LOCALE}}", fr ? "fr_FR" : "en_GB")
-    .replace("{{AUTRE}}", fr ? (aVersionEN(c) ? enChemin(c) : "/en") : (c === "/" ? "/" : c))
+    .replace("{{AUTRE}}", fr ? (aVersionEN(c) ? enChemin(c) : unArticle(c) ? "/en/" + c.split("/")[1] : "/en") : (c === "/" ? "/" : c))
     .replace(/{{AUTRE_LANGUE}}/g, fr ? "en" : "fr")
     .replace("{{AUTRE_LIBELLE}}", fr ? "English version" : "Version française")
     .replace("{{AUTRE_CODE}}", fr ? "EN" : "FR")
