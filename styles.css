@@ -3318,3 +3318,34 @@ main .page-head .lead { color: #E3EAF4; }
 .o-tete .meta-line svg { color: var(--nuit-accent); }
 .suite { color: var(--ink-2); font-size: .95rem; }
 @media (max-width: 640px) { .compare tbody td:last-child { border-bottom: 0; } .compare tbody th { padding: 0 0 8px; color: var(--ink); } }
+
+/* ==========================================================================
+   Effets liés au défilement, repris de uborardc.org (11 décembre 2026) : voir defil() dans app.js
+   ========================================================================== */
+.burst { display: none; }
+.defil .burst { display: block; position: relative; height: 220vh; height: 220svh; }
+.burst-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.burst-fill { position: absolute; inset: 0; background: #0B1530; clip-path: circle(72px at 50% 50%); }
+.burst.out .burst-fill { background: #1B7F4E; clip-path: circle(150% at 50% 50%); }
+.burst-word { position: relative; margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.035em; line-height: 1; color: #FFFFFF; white-space: nowrap; }
+.burst-cap { position: absolute; left: 16px; right: 16px; bottom: max(28px, 7vh); margin: 0; text-align: center; font-size: clamp(.95rem, .9rem + .3vw, 1.1rem); font-weight: 600; color: #DDE6F3; opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s; }
+.burst-cap.on { opacity: 1; transform: none; }
+
+:is(main, .fade) > .r-engagements.engage, :root[data-theme="dark"] :is(main, .fade) > .r-engagements.engage { padding-block: clamp(56px, 7vw, 110px); background: var(--eng, #14234B); color: #FFFFFF; }
+.engage-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 88px); align-items: start; }
+.engage-head { position: sticky; top: clamp(110px, 14vh, 150px); display: grid; gap: 16px; min-width: 0; }
+.engage-head .eyebrow { color: #FFFFFF; }
+.engage-head .eyebrow::before { background: #B6F09C; }
+.engage-head h2 { margin: 0; color: #FFFFFF; font-size: clamp(1.6rem, 1.1rem + 1.9vw, 2.6rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.12; }
+.engage-head p { margin: 0; color: #FFFFFF; font-size: 1.02rem; line-height: 1.6; }
+.engage .r-engage { grid-template-columns: minmax(0, 1fr); border-top: 0; }
+.engage .r-engage li { padding: 22px 0; border-bottom: 1px solid rgba(255, 255, 255, .24); }
+.engage .r-engage li:last-child { border-bottom: 0; }
+.engage .r-engage b { color: #FFFFFF; font-size: 1.05rem; }
+.engage .r-engage span { color: #E3EAF4; font-size: .95rem; }
+@media (max-width: 900px) { .engage-in { grid-template-columns: minmax(0, 1fr); } .engage-head { position: static; } }
+
+.zoom { margin: 0; border-radius: 6px; overflow: hidden; transform-origin: 50% 0; background: var(--mist); }
+.o-duo .zoom img { border-radius: 0; }
+
+@media print { .burst { display: none !important; } .engage { background: #FFFFFF !important; color: #000; } .engage * { color: #000 !important; } }

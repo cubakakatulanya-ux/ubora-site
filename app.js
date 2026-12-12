@@ -428,6 +428,12 @@ function pageHome() {
     <li><b>Toute la RDC</b><span>Sur le terrain et à distance, même sans réseau</span></li>
   </ul></div></section>
 
+  <div class="burst" data-burst="in" aria-hidden="true"><div class="burst-stage">
+    <div class="burst-fill"></div>
+    <p class="burst-word">Ubora</p>
+    <p class="burst-cap">Ubora signifie « excellence » en swahili</p>
+  </div></div>
+
   <section class="r-globe" aria-labelledby="titre-globe"><div class="wrap r-globe-in">
     <div class="r-globe-scene">
       <canvas id="globe" tabindex="0" role="img" aria-label="Globe en relief : la République démocratique du Congo et Lubumbashi, siège d'Ubora. Faites-le tourner avec la souris, le doigt ou les flèches du clavier."></canvas>
@@ -452,7 +458,7 @@ function pageHome() {
   </div></section>
 
   <section class="o-brume"><div class="wrap o-duo">
-    ${photo("coop", "(max-width: 900px) 100vw, 48vw", pole("cooperatives").photo[1], ' loading="lazy"')}
+    <figure class="zoom">${photo("coop", "(max-width: 900px) 100vw, 48vw", pole("cooperatives").photo[1], ' loading="lazy"')}</figure>
     <div>
       <span class="eyebrow">Pour qui</span>
       <h2>Ceux qui peuvent payer financent l'accompagnement de ceux qui ne le peuvent pas.</h2>
@@ -470,11 +476,16 @@ function pageHome() {
     <a class="link" href="/approche#methode">Notre approche en détail ${ICON.arrow}</a>
   </div></section>
 
-  <section class="r-engagements"><div class="wrap">
-    <div class="r-tete"><div><span class="eyebrow">Nos engagements</span><h2>Une entreprise qui rend des comptes.</h2></div>
+  <section class="r-engagements engage" data-engage><div class="wrap engage-in">
+    <div class="engage-head"><span class="eyebrow">Nos engagements</span><h2>Une entreprise qui rend des comptes.</h2>
       <p>Nos clients paient un service : ils savent ce qu'ils achètent, et ce que devient l'excédent.</p></div>
     <ul class="r-engage">${ENGAGEMENTS.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join("")}</ul>
   </div></section>
+
+  <div class="burst out" data-burst="out" aria-hidden="true"><div class="burst-stage">
+    <div class="burst-fill"></div>
+    <p class="burst-word">Ensemble</p>
+  </div></div>
 
   <section class="r-avec"><div class="wrap">
     <div class="r-tete"><div><span class="eyebrow">Nos clients</span><h2>Trois clientèles, une même <span class="serif">exigence</span>.</h2></div><p>Ce que paient les organisations finance le tarif solidaire des groupes et des petits entrepreneurs.</p></div>
@@ -1384,7 +1395,7 @@ function boot() {
     $$("[data-scroll]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: "smooth" }); }));
     const anchor = location.hash.slice(1), ancre = anchor && !anchor.startsWith("/");
     /* la page va remonter en haut : les cartes se mesurent depuis le haut de la page, pas depuis l'ancienne position */
-    reveal(); mouvement(keep || garder || ancre ? 0 : scrollY); relief(keep || garder || ancre ? 0 : scrollY); compteurs(); if (!garder) typo(app);
+    reveal(); mouvement(keep || garder || ancre ? 0 : scrollY); relief(keep || garder || ancre ? 0 : scrollY); compteurs(); defil(); if (!garder) typo(app);
     if (keep) return;
     if (route.deja) app.focus({ preventScroll: true });
     route.deja = true;
@@ -1528,6 +1539,64 @@ function boot() {
       el.classList.add("r3d-entree"); el.style.setProperty("--r3d-retard", (i % 4) * 80 + "ms"); ioRelief.observe(el);
     });
   }
+
+  /* Effets liés au défilement, repris de uborardc.org (11 décembre 2026) :
+     - [data-burst="in"]  : un petit cercle bleu nuit grandit jusqu'à remplir l'écran, puis la bande du globe prend le relais ;
+     - [data-engage]      : le fond des engagements passe du bleu nuit au vert pendant la lecture ;
+     - [data-burst="out"] : ce vert se resserre en un cercle ;
+     - .zoom              : la photo s'élargit en arrivant à l'écran.
+     Les cercles n'existent que si la page porte la classe « defil » : rien de tout cela pour qui a demandé moins d'animations. */
+  let defilEls = null, defilAttente = 0;
+  const borne = x => x < 0 ? 0 : x > 1 ? 1 : x, doux = x => x * x * (3 - 2 * x);
+  const NUIT = [20, 35, 75], VERT = [27, 127, 78];
+  const melange = k => "rgb(" + NUIT.map((v, i) => Math.round(v + (VERT[i] - v) * k)).join(",") + ")";
+  function defilMaj() {
+    defilAttente = 0;
+    if (!defilEls) return;
+    const vh = innerHeight, vw = document.documentElement.clientWidth;
+    const plein = Math.sqrt(vw * vw + vh * vh) / 2 + 8; /* rayon qui couvre tout l'écran */
+    defilEls.bursts.forEach(x => {
+      const r = x.b.getBoundingClientRect();
+      if (!r.height || r.bottom < -80 || r.top > vh + 80) return;
+      if (!x.w) x.w = x.mot.offsetWidth || 1;
+      const p = borne(-r.top / Math.max(1, r.height - vh));
+      const grand = Math.max(1, Math.min(10, (vw * .62) / x.w));
+      let rayon, echelle;
+      if (x.b.dataset.burst === "out") {
+        const k = doux(borne((p - .08) / .72)), petit = Math.min(1, 150 / x.w);
+        rayon = plein + (92 - plein) * k; echelle = grand + (petit - grand) * k;
+      } else {
+        const k = doux(borne(p / .72));
+        rayon = 72 + (plein - 72) * k; echelle = 1 + (grand - 1) * k;
+        x.cap?.classList.toggle("on", p > .78);
+      }
+      x.fill.style.clipPath = "circle(" + rayon.toFixed(1) + "px at 50% 50%)";
+      x.mot.style.transform = "scale(" + echelle.toFixed(3) + ")";
+    });
+    defilEls.engage.forEach(e => {
+      const r = e.getBoundingClientRect(); if (!r.height) return;
+      /* 0 quand le haut de la bande atteint 60 % de l'écran, 1 quand son bas touche le bas de l'écran */
+      e.style.setProperty("--eng", melange(doux(borne((vh * .6 - r.top) / Math.max(1, r.height - vh * .4)))));
+    });
+    defilEls.zooms.forEach(z => {
+      const r = z.getBoundingClientRect(); if (!r.height || r.top > vh) return;
+      z.style.transform = "scale(" + (.9 + .1 * doux(borne((vh - r.top) / (vh * .85)))).toFixed(4) + ")";
+    });
+  }
+  function defil() {
+    const actif = !calme();
+    document.documentElement.classList.toggle("defil", actif);
+    defilEls = actif ? {
+      bursts: $$("[data-burst]", app).map(b => ({ b, fill: b.querySelector(".burst-fill"), mot: b.querySelector(".burst-word"), cap: b.querySelector(".burst-cap"), w: 0 })),
+      engage: $$("[data-engage]", app), zooms: $$(".zoom", app)
+    } : null;
+    if (defilEls && !defilEls.bursts.length && !defilEls.engage.length && !defilEls.zooms.length) defilEls = null;
+    defilMaj();
+  }
+  const defilRemesure = () => { if (defilEls) { defilEls.bursts.forEach(x => { x.w = 0; }); defilMaj(); } };
+  addEventListener("scroll", () => { if (defilEls && !defilAttente) defilAttente = requestAnimationFrame(defilMaj); }, { passive: true });
+  addEventListener("resize", defilRemesure);
+  document.fonts?.ready.then(defilRemesure);
 
   /* Accueil : la photo de la bannière change toutes les six secondes et demie, avec le même mouvement.
      Pas de défilement si le visiteur économise ses données ou a une connexion très lente. */
